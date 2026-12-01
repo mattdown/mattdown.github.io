@@ -154,14 +154,29 @@ and 165 changed price in all.
 
 <!-- TODO: a chart of the five rounds (best deck vs field, effective classes), from results.md, 2026-11-26. -->
 
+### How the metagame plays
+
+Back to the four spaces: play styles matter for the decks a good player brings. So each of the final table's 36
+decks played 32 games against decks drawn from the equilibrium mix, and its play style was measured in those
+games. Against strong decks every deck heals, absorbs and removes more, so the whole metagame shifts towards
+fortress and control. The ring below is centred on the metagame's average deck instead, so it shows how the decks
+people bring differ from each other.
+
+{{< demo src="/demos/tcg/metagame_styles.html" title="How the metagame plays: the final table's decks, measured against the equilibrium" bar="0px" >}}
+
+Three of the five classes in the mix lean their own way: Bog, Glow, and Ember, which the mix barely plays. Moss's
+decks lean to control, and Frost's between control and spells, both away from fortress. Against random decks
+Moss leaned to swarm; against the metagame it plays control. That's the kind of thing this loop is for: the
+metagame pulls these classes away from their design, and part 2b can push back through the generator's weights.
+
 It isn't finished:
 
 - **One class is left out.** Meadow's best deck wins 45%. Its pool has the fewest strong cards, and lowering
   prices across the board doesn't give a class better cards. The full set needs more for it.
 - **The target isn't reached yet.** The best deck is still just over 60%, and each round the game changes
   under the search, because prices move.
-- **Not every class plays as designed.** Moss's strongest decks lean to swarm, away from its own styles. Its
-  weights or its cards need another look in the full set.
+- **Not every class plays as designed.** In the metagame, Moss and Frost lean away from fortress, one of their
+  own styles. Their weights or their cards need another look in the full set.
 
 Building the explainers turned up real bugs. The equilibrium solver cycled instead of settling, and a
 "choose one" card was priced by its first option, which made *Ember Gossip* ("draw 2, or summon two 2/1s")
