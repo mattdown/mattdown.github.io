@@ -56,6 +56,9 @@ graph neural network ([GATv2](https://arxiv.org/abs/2105.14491) layers). A card 
 does, never by an ID, so the agent can play a card the first time it sees it. Trained by self-play, it beats
 a simple scripted player in 79% of games on 200 cards it never trained on.
 
+*Updated 1 December 2026: this first said 69%, which was measured on cards the agent had trained on. On
+held-out cards that agent won 62%; 79% is the improved agent from part 2.*
+
 ### 1. The board as a graph
 
 {{< demo src="/demos/tcg/gnn_visualiser_1.html" title="GNN visualiser, part 1: the board as a graph" >}}

@@ -9,8 +9,7 @@ series: "Using AI Playtesting to Design an Original Trading Card Game"
 repository: "https://github.com/mattdown/TCG-Project"
 ---
 
-<!-- TODO before publishing: thumbnail and images (front matter), the llms.txt entry, and the
-     batched part 1 corrections (the 69% was on cards v4 trained on: 61.8% held-out). -->
+<!-- TODO before publishing: thumbnail and images (front matter), the llms.txt entry. -->
 
 [Part 1](/posts/tcg-part-1/) ended on a problem. Most generated cards were ones a designer might write, but a few
 were much too cheap: *Mire Gossip* drew 4 cards for 1 mana. Each effect was priced by what it's worth in an
@@ -38,10 +37,12 @@ weak. Three changes since part 1:
   (about a day on a laptop CPU), the new one wins 79% against the scripted player on cards it has never seen,
   up from 62%.
 - **Searching its turn.** Before it commits, the agent tries a few lines of play for the rest of its turn and
-  keeps the one its value head likes best. That adds 7 to 9 points, for about 90 ms a decision. It never sees
-  the opponent's hand: it guesses the hidden cards from the set.
-- **Fine-tuned on classes.** The current agent, v8, was fine-tuned on a set with classes (below). On the set in
-  this post, which it never trained on, it wins 74.5%.
+  keeps the one its value head likes best. That adds 6 to 9 points, for about 90 ms a decision. It never sees
+  the opponent's hand: it guesses the hidden cards from the set. The game client uses it; the experiments below
+  use the raw policy, which is a hundred times cheaper.
+- **Fine-tuned on classes.** The current agent, v8, was fine-tuned on a set with classes (below). On 200
+  held-out cards it wins 78.5%. All these cards come from the same generator, so this is generalisation to new
+  cards from the same grammar, not to new kinds of effect.
 
 <!-- TODO: a figure? the agent-over-time table from results.md, or leave it to the repo. -->
 
@@ -93,7 +94,7 @@ two stages, and both look for the best deck. What changes is the opponent: first
 good player would actually bring. Between the rounds of the second stage the cards are repriced, so the search,
 the metagame and the prices form one loop.
 
-The deck search builds on three papers:
+The deck search and the pricing build on five papers:
 
 - Mouret and Clune, [*Illuminating search spaces by mapping elites*](https://arxiv.org/abs/1504.04909)
   (2015): MAP-Elites, the best solution of each kind rather than the single best.
@@ -103,14 +104,19 @@ The deck search builds on three papers:
 - Zhang, Fontaine, Hoover and Nikolaidis, [*Deep Surrogate Assisted MAP-Elites for Automated Hearthstone
   Deckbuilding*](https://arxiv.org/abs/2112.03534) (GECCO 2022): a network that predicts how a deck will do
   steers the search, so fewer decks need playing.
+- de Mesentier Silva et al., [*Evolving the Hearthstone Meta*](https://arxiv.org/abs/1907.01623) (IEEE CoG
+  2019): changes to real Hearthstone cards, evolved so that a simulated metagame's decks are evenly matched.
+- Hernandez et al., [*Metagame Autobalancing for Competitive Multiplayer Games*](https://arxiv.org/abs/2006.04419)
+  (IEEE CoG 2020): a game's parameters tuned until a target metagame emerges.
 
-The difference here is that the cards aren't fixed: they're generated, and repriced between rounds of the
-search.
+The difference here is that the cards are generated rather than taken from an existing game, and the deck search,
+the metagame and the prices run as one loop.
 
 ### Against random decks: MAP-Elites
 
-The first stage plays every candidate against a fixed field of random decks. That finds the decks whose cards
-work together: synergies show up as decks that beat almost anything.
+The first stage plays every candidate against a fixed field of random decks. That finds the decks that beat
+almost anything. So far that mostly means the most efficient cards rather than synergies, which this set doesn't
+have many of yet.
 
 A search for the single best deck would miss most of the game. Ember's 20 fittest decks all sit in four
 neighbouring style sectors around spells, yet the metagame needs Ember's best aggro deck too, to know whether
@@ -122,12 +128,13 @@ another cell.
 
 {{< demo src="/demos/tcg/map_elites_visualiser.html" title="MAP-Elites: the real search, one map per class on the ring of play styles" >}}
 
-Every deck the search tries costs 32 games. To spend fewer, a second network, the **deck surrogate**, predicts
-how a deck will do before it's played. It reads both decks as one graph (cards, their abilities, and which
-cards each ability can affect) and predicts the matchup. Before each batch it breeds candidate decks on its own
-predictions, and only the most promising are played. It keeps learning from the real games. With a third of the
-real games, the surrogate-assisted search found decks that beat the plain search's best decks 74% of the time. A
-deck only becomes an elite on real games, so the surrogate's mistakes cost time, not correctness.
+Scoring a deck takes 32 games, two against each of its 16 opponents. So the search uses a second graph neural
+network, the **deck surrogate**, to predict each matchup before it's played. It reads both decks as one graph
+(cards, their abilities, and which cards each ability can affect) and predicts how often the first one wins. Before
+each batch it breeds candidate decks on its own predictions, and only the most promising are played. It keeps
+learning from the real games. With a third of the games, the surrogate-assisted search found decks that beat a
+plain search with the full budget about two games in three, after pretraining on that search's games. A deck only
+becomes an elite on real games, so the surrogate's mistakes cost time, not correctness.
 
 ### Against the metagame: Nash equilibrium and double oracle
 
@@ -135,17 +142,25 @@ Beating random decks isn't the real test. The second stage takes each class's st
 against each other, which makes a matchup table. A table needs more than an average: a deck that beats
 everything except the deck everyone plays isn't the best deck. The answer is game theory. The **Nash
 equilibrium** is how often to play each deck so that nobody can do better by switching: the mix a good player
-would bring. Win rates from 20 games a pair are noisy, so the loop uses a smoothed equilibrium that doesn't swing
-on every small edge.
+would bring. Win rates from 20 games a pair are noisy (about ±11 points a pair), and on a replay of every pair the
+exact Nash mix moves half its weight. So the loop uses a smoothed version, a logit quantal response equilibrium
+(McKelvey and Palfrey, 1995): each deck is played more the better it does
+against the mix, never all or nothing. Its temperature (0.02) was set by hand, low enough to follow real edges.
+Class shares are steadier than single decks' shares.
 
-The table only holds decks we've found, and a deck nobody has tried could beat the whole mix. **Double oracle**
-grows it, round by round:
+The table only holds decks we've found, and a deck nobody has tried could beat the whole mix. A loop in the style
+of **double oracle** (McMahan, Gordon and Blum, 2003) and PSRO
+([Lanctot et al., 2017](https://arxiv.org/abs/1711.00832)) grows it, round by round:
 
 1. Solve the table for the mix.
 2. Search each class for its best response to the mix: the same deck search, now playing against the mix
    instead of random decks.
 3. Add those decks to the table.
 4. Reprice the cards against the mix (next section), and replay the table on the new prices.
+
+Unlike the textbook version it comes with no guarantee of converging: the best response is a search with a fixed
+budget, and the game itself changes every round as prices move. Each round's best new deck beat the mix it
+answered by between 51% and 75%, and that gap didn't close steadily.
 
 {{< demo src="/demos/tcg/nash_explainer.html" title="The metagame: the matchup table, Nash equilibrium and double oracle" >}}
 
@@ -156,9 +171,11 @@ oracle two things change it:
 
 - **By group.** Cards are grouped by type and main effect (damage actions, draw units, and so on). A group whose
   cards go with winning against the mix gets dearer; one that goes with losing gets cheaper. That tunes 23
-  numbers rather than 1,000 prices, so it needs few games.
-- **Card by card.** If one deck still wins more than 60% against the rest, each of its cards is nerfed in turn
-  and the deck replayed on the same deals. The cards it leans on most get dearer.
+  numbers rather than 1,000 prices, so it needs few games. It's only a correlation over a few dozen decks, and
+  groups overlap with classes, so it partly rebalances classes by proxy.
+- **Card by card.** If one deck still wins more than 60% against the rest (a target set by hand), each of its
+  cards is made a mana dearer in turn and the deck replayed on the same deals. This is the causal step: the cards
+  whose nerf costs the deck most get dearer.
 
 The next round then plays on the new prices: a deck that dominated may fall back, and new best responses appear.
 
@@ -166,15 +183,19 @@ The next round then plays on the new prices: a deck that dominated may fall back
 
 The hand-written values are only a first guess. A **cost model** learns a value for every card from the loop's
 matchups: a network reads the card alone and is trained so that the deck with more total value tends to win.
-Given no rule about stats, it found that a plain unit is worth about 2.09 stat points a mana plus 1.5, close to
-the hand-written 2 a mana plus 1. In part 3 it gives a new set its starting prices, and the loop corrects what
-one card alone can't show: combos and build-around payoffs.
+Trained on copies of the set with stats and costs nudged at random, it values a plain unit at about 2.09 stat
+points a mana plus 1.5, close to the hand-written 2 a mana plus 1: a check that the rule is fair for this
+agent's play. In part 3 it gives a new set its starting prices, and the loop corrects what one card alone can't
+show: combos and build-around payoffs.
 
 ## The result
 
-Five rounds took the best deck from 77% against the field to 62%. At the start one class, Ember, had the whole
-mix; at the end four classes share it, with about 12 decks in regular play. Nine cards were fixed one at a time
-and 165 changed price in all.
+Five rounds took the strongest deck's average against the table from 77% to 62% (77.0, 77.7, 71.7, 74.9 and
+63.6% in the rounds, 62.1% in the final table). That's the number the per-card fixes aim at, and the table
+changes every round, so it's a measure of progress rather than proof of balance. At the start one class, Ember,
+had the whole mix; at the end four classes share it, with about 12 decks in regular play. Nine cards were fixed
+one at a time and 165 changed price in all. The prices are tuned to this agent's play: a stronger player could
+find more.
 
 <!-- TODO: a chart of the five rounds (best deck vs field, effective classes), from results.md, 2026-11-26. -->
 
@@ -188,8 +209,8 @@ people bring differ from each other.
 
 {{< demo src="/demos/tcg/metagame_styles.html" title="How the metagame plays: the final table's decks, measured against the equilibrium" bar="0px" >}}
 
-Three of the five classes in the mix lean their own way: Bog, Glow, and Ember, which the mix barely plays. Moss's
-decks lean to control, and Frost's between control and spells, both away from fortress. Against random decks
+Of the four classes the mix really plays, two lean their own way: Bog and Glow. Moss's decks lean to control, and
+Frost's between control and spells, both away from fortress. Against random decks
 Moss leaned to swarm; against the metagame it plays control. That's the kind of thing this loop is for: the
 metagame pulls these classes away from their design, and part 3 can push back through the generator's weights.
 
