@@ -196,12 +196,6 @@ It isn't finished:
 - **Not every class plays as designed.** In the metagame, Moss and Frost lean away from fortress, one of their
   own styles. Their weights or their cards need another look in the full set.
 
-Building the explainers turned up real bugs. The equilibrium solver cycled instead of settling, and a
-"choose one" card was priced by its first option, which made *Ember Gossip* ("draw 2, or summon two 2/1s")
-cost 10 mana. Most choose-ones weren't real choices either: one option was usually worth a quarter of the
-other. All of this was fixed and the whole loop re-run from a newly generated set, which is what the demos
-show. Explaining the method to someone else is a good way to test it.
-
 Browse every card of the final set, filtered by class, with what repricing changed and the decks of the final
 mix:
 
@@ -224,6 +218,13 @@ Part 2b runs the method on the full set:
 - **Decks that hold together.** Each class leans to two jobs (tribes), but the search's best decks drift away
   from them: building around a job doesn't pay yet.
 - **The final balance,** once, on the full set, with the agent fine-tuned on it.
+
+These first two parts have been about getting the tools together to build the game. The focus has been on
+proving the approach works, not on fine-tuning the design. Looking at the generated cards, the decks are missing
+the standout build-around cards that really tie a deck together. Right now the set is a simple mix of vanilla and
+ability cards. With the extended grammar, I think it will need a deeper hierarchy of complexity, with cards that
+drive synergy, to give the decks that extra depth and richness. We already have a strong backbone of cards and
+solid tools; now it's time to pull everything together.
 
 <!-- TODO: link to the game, if the client is playable by then. -->
 
