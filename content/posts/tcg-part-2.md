@@ -125,9 +125,10 @@ of **double oracle** (McMahan, Gordon and Blum, 2003) and PSRO
 3. Add those decks to the table.
 4. Reprice the cards against the mix (next section), and replay the table on the new prices.
 
-Unlike the textbook version it has no guarantee of converging: the best response is a budgeted search, and the
-prices change the game every round. Each round's best new deck beat the mix it answered 51–75% of the time, and
-that gap didn't close steadily.
+Unlike the textbook version, the game isn't fixed: the prices change it every round, on purpose, and the best
+response is a budgeted search rather than an exact one, so nothing guarantees it converges. Each round's best new
+deck won 51–75% of its games against the mix it answered; after the repricing in round 1 the gap opened up, then
+narrowed to 53% by round 5.
 
 {{< demo src="/demos/tcg/nash_explainer.html" title="The metagame: the matchup table, Nash equilibrium and double oracle" >}}
 
