@@ -19,8 +19,9 @@ What if an agent could **playtest** the set for you, playing thousands of games 
 This series tries that for a set of around 3,000 cards, for a game written from scratch:
 
 - **Part 1** (this post): a card generator, and an agent that can play cards it has never seen.
-- **Part 2:** balancing the set against the best decks, not the average one.
-- **Part 3:** using the tools to make an original game that stands on its own.
+- **Part 2:** balancing the set against the best decks, not the average one, as a method.
+- **Part 3:** the method on the full set of about 3,000 cards.
+- **Part 4:** using the tools to make an original game that stands on its own.
 
 The post is mostly interactive demos. Each one stands alone, so skip to whichever interests you. The details
 are in the [GitHub repository](https://github.com/mattdown/TCG-Project).
@@ -53,7 +54,7 @@ that already exist.
 The agent sees the game as a graph, with each card's ability tree hanging off the card, and reads it with a
 graph neural network ([GATv2](https://arxiv.org/abs/2105.14491) layers). A card is described only by what it
 does, never by an ID, so the agent can play a card the first time it sees it. Trained by self-play, it beats
-a simple scripted player in 69% of games on 200 cards it never trained on.
+a simple scripted player in 79% of games on 200 cards it never trained on.
 
 ### 1. The board as a graph
 
@@ -79,12 +80,12 @@ failed a test, and why.
 Most abilities are cards a designer might write. A few are much too cheap: *Mire Gossip* draws 4 cards for 1
 mana. That's because each effect is priced by its worth in an average deck, and nobody plays an average deck.
 
-Part 2 will tackle three things:
+Parts 2 and 3 will tackle three things:
 
 - **A more expressive grammar.** More building blocks for abilities: new triggers to react to, more things
   to count, abilities that remember what happened this turn, and effects that reach the discard pile and deck.
 - **Controlling synergy.** The generator already makes cards that work together, through shared jobs and
-  triggers that feed each other. Part 2 will control it in a more principled way, so each deck has the right
+  triggers that feed each other. The next parts will control it in a more principled way, so each deck has the right
   amount of synergy: enough to reward building around a theme, not so much that one combo wins on its own.
 - **Deck generation.** Players build the best deck they can, so part 2 will search for the strongest decks
   and price cards against those, not the average one.

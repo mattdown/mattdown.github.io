@@ -1,5 +1,5 @@
 ---
-title: "Using AI Playtesting to Design an Original Trading Card Game, Part 2a: Balancing Against the Best Decks"
+title: "Using AI Playtesting to Design an Original Trading Card Game, Part 2: Balancing Against the Best Decks"
 description: "Pricing a generated card set against the decks players would actually build: MAP-Elites deck search with a deck surrogate, the metagame's equilibrium, double oracle, and price changes by card group and card by card."
 date: 2026-11-26
 mathjax: false
@@ -18,13 +18,13 @@ average deck, and nobody plays an average deck. Players find the strongest decks
 as the strongest decks allow.
 
 This post is about the method for fixing that: find the best decks, work out which ones a good player would
-actually bring, and price the cards against those. It runs on a set of 1,000 cards. The series is now in four
+actually bring, and price the cards against those. It runs on a set of 1,000 cards. The series now has four
 parts:
 
 - **Part 1:** a card generator, and an agent that can play cards it has never seen.
-- **Part 2a** (this post): balancing against the best decks, as a method.
-- **Part 2b:** the method on the full set of about 3,000 cards, with the genre's usual mechanics.
-- **Part 3:** using the tools to make an original game that stands on its own.
+- **Part 2** (this post): balancing against the best decks, as a method.
+- **Part 3:** the method on the full set of about 3,000 cards, with the genre's usual mechanics.
+- **Part 4:** using the tools to make an original game that stands on its own.
 
 As before, the post is mostly interactive demos, and each one stands alone. The details are in the
 [GitHub repository](https://github.com/mattdown/TCG-Project).
@@ -185,7 +185,7 @@ people bring differ from each other.
 Three of the five classes in the mix lean their own way: Bog, Glow, and Ember, which the mix barely plays. Moss's
 decks lean to control, and Frost's between control and spells, both away from fortress. Against random decks
 Moss leaned to swarm; against the metagame it plays control. That's the kind of thing this loop is for: the
-metagame pulls these classes away from their design, and part 2b can push back through the generator's weights.
+metagame pulls these classes away from their design, and part 3 can push back through the generator's weights.
 
 It isn't finished:
 
@@ -206,11 +206,11 @@ mix:
 Hand-written prices are a guess. A **cost model** learns a value for every card from matchups instead: a network
 reads the card alone and is trained so that the deck with more total value tends to win. Given no rule about
 stats, it worked out that a plain unit is worth about 2.09 stat points a mana plus 1.5, against the
-generator's hand-written 2 a mana plus 1. Part 2b prices with it.
+generator's hand-written 2 a mana plus 1. Part 3 prices with it.
 
 ## What's next
 
-Part 2b runs the method on the full set:
+Part 3 runs the method on the full set:
 
 - **A bigger grammar.** The genre's usual mechanics: more triggers, more things to count, and effects that
   reach the discard pile and the deck.
