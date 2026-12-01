@@ -54,27 +54,31 @@ things.
 
 The classes are built from the bottom up. A designer would usually write a class's cards to fit its style. Here
 nobody writes them: a class is a set of weights on the card generator, saying what to make more of and what never
-to make. Its cards come out of those weights, the decks come out of its cards, and only then does play show what
-the class is really like. There are four spaces, each made from the one before:
+to make. Its cards come out of those weights and the prices, the decks come out of its cards, and only then does
+play show what the class is really like. There are five spaces:
 
 - **Generation space:** the generator's weights, one for each option it can choose: 101 of them. A class is a
   point in this space, and this is where a designer's idea of the class goes in.
-- **Card space:** the cards those weights produce.
+- **Pricing space:** what each ability costs: a hand-written value for each effect, times its group's scale (23
+  groups). The generator turns a price into a card's mana cost, or into fewer stats on a unit.
+- **Card space:** the cards the generator makes from the weights and the prices.
 - **Deck space:** every 30-card deck that can be built from a class's cards and the neutrals. Almost all of them
   are decks nobody would play.
 - **Play-style space:** where a deck lands on the ring once it has been played. Six measures from its games
   (how much of its damage hits the enemy hero, how wide its board is, and so on) add up to one point. The angle
   is its style, and the length is how strongly it leans that way.
 
-{{< demo src="/demos/tcg/spaces_diagram.html" title="Four spaces: from generator weights to how a class plays" bar="0px" >}}
+{{< demo src="/demos/tcg/spaces_diagram.html" title="Five spaces: from generator weights and prices to how a class plays" bar="0px" >}}
 
 The step from deck space to play-style space is where it matters which decks we measure. A class plays the way its
 good decks play, so play-style space only means something for the decks a good player would actually bring: the
 **Nash equilibrium** of the metagame, which the rest of this post builds up to. A deck search finds the best decks
 of every style, a matchup table plays them against each other, and the equilibrium says how often each is brought.
 
-The same ring is used at both ends: it sets the generator's weights, and it measures the decks that result. So we
-can check whether a class plays the way its weights intended, and change the weights or the prices if not. Even
+What the metagame shows feeds back three ways. Group prices move (pricing space), and the cards that carry a
+dominant deck get dearer one at a time (card space, directly). In time the generator's weights can move too, so a
+class that plays against its design is pulled back. That last one isn't done yet. The same ring is used at both
+ends: it sets the generator's weights, and it measures the decks that result. Even
 measured against random opponents, before any equilibrium, the styles already separate: five of the six classes'
 strongest decks lean their own way, and only Moss's lean elsewhere, to swarm. It's a proof of concept, and both
 the generator's weights and the prices can still move these. Prices are the same for every class: a style
@@ -170,7 +174,7 @@ and 165 changed price in all.
 
 ### How the metagame plays
 
-Back to the four spaces: play styles matter for the decks a good player brings. So each of the final table's 36
+Back to the five spaces: play styles matter for the decks a good player brings. So each of the final table's 36
 decks played 32 games against decks drawn from the equilibrium mix, and its play style was measured in those
 games. Against strong decks every deck heals, absorbs and removes more, so the whole metagame shifts towards
 fortress and control. The ring below is centred on the metagame's average deck instead, so it shows how the decks
