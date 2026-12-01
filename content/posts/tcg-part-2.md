@@ -164,6 +164,12 @@ The next round then plays on the new prices: a deck that dominated may fall back
 
 {{< demo src="/demos/tcg/pricing_explainer.html" title="How cards get their prices: the first guess, group tuning and per-card fixes" >}}
 
+The hand-written values are only a first guess. A **cost model** learns a value for every card from the loop's
+matchups: a network reads the card alone and is trained so that the deck with more total value tends to win.
+Given no rule about stats, it found that a plain unit is worth about 2.09 stat points a mana plus 1.5, close to
+the hand-written 2 a mana plus 1. In part 3 it gives a new set its starting prices, and the loop corrects what
+one card alone can't show: combos and build-around payoffs.
+
 ## The result
 
 Five rounds took the best deck from 77% against the field to 62%. At the start one class, Ember, had the whole
@@ -200,13 +206,6 @@ Browse every card of the final set, filtered by class, with what repricing chang
 mix:
 
 {{< demo src="/demos/tcg/card_explorer.html" title="Card explorer: the 1,000 cards, by class, with the metagame's decks" height="85vh" >}}
-
-## A learned price
-
-Hand-written prices are a guess. A **cost model** learns a value for every card from matchups instead: a network
-reads the card alone and is trained so that the deck with more total value tends to win. Given no rule about
-stats, it worked out that a plain unit is worth about 2.09 stat points a mana plus 1.5, against the
-generator's hand-written 2 a mana plus 1. Part 3 prices with it.
 
 ## What's next
 
