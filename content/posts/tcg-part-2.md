@@ -16,33 +16,23 @@ were much too cheap: *Mire Gossip* drew 4 cards for 1 mana. Each effect was pric
 average deck, and nobody plays an average deck. Players find the strongest decks, and a set is only as balanced
 as the strongest decks allow.
 
-This post is about the method for fixing that: find the best decks, work out which ones a good player would
-actually bring, and price the cards against those. It runs on a set of 1,000 cards. The series now has four
-parts:
-
-- **Part 1:** a card generator, and an agent that can play cards it has never seen.
-- **Part 2** (this post): balancing against the best decks, as a method.
-- **Part 3:** the method on the full set of about 3,000 cards, with the genre's usual mechanics.
-- **Part 4:** using the tools to make an original game that stands on its own.
-
-As before, the post is mostly interactive demos, and each one stands alone. The details are in the
-[GitHub repository](https://github.com/mattdown/TCG-Project).
+This post is the method for fixing that, on a set of 1,000 cards: find the best decks, work out which ones a good
+player would actually bring, and price the cards against those. Part 3 runs it on the full set of about 3,000
+cards, and part 4 uses the tools to make an original game. As before, the post is mostly interactive demos, and
+the details are in the [GitHub repository](https://github.com/mattdown/TCG-Project).
 
 ## A stronger player
 
 Balancing against the best decks only works if the agent plays them well. A weak player makes strong cards look
 weak. Three changes since part 1:
 
-- **A longer run.** Part 1's agent was fine-tuned in short steps. Trained from scratch for 3,000 iterations
-  (about a day on a laptop CPU), the new one wins 79% against the scripted player on cards it has never seen,
-  up from 62%.
-- **Searching its turn.** Before it commits, the agent tries a few lines of play for the rest of its turn and
-  keeps the one its value head likes best. That adds 6 to 9 points, for about 90 ms a decision. It never sees
-  the opponent's hand: it guesses the hidden cards from the set. The game client uses it; the experiments below
-  use the raw policy, which is a hundred times cheaper.
-- **Fine-tuned on classes.** The current agent, v8, was fine-tuned on a set with classes (below). On 200
-  held-out cards it wins 78.5%. All these cards come from the same generator, so this is generalisation to new
-  cards from the same grammar, not to new kinds of effect.
+- **A longer run.** Trained from scratch for 3,000 iterations (about a day on a laptop CPU), the agent wins 79%
+  against the scripted player on held-out cards, up from 62%.
+- **Searching its turn.** It tries a few lines of play before committing, guessing the opponent's hidden cards
+  from the set. That adds 6 to 9 points. The game client uses it; the experiments below use the raw policy,
+  which is a hundred times cheaper.
+- **Fine-tuned on classes.** The current agent, v8, wins 78.5% on held-out cards of the class set. Held-out
+  cards still come from the same grammar, so this is generalisation to new cards, not new kinds of effect.
 
 <!-- TODO: a figure? the agent-over-time table from results.md, or leave it to the repo. -->
 
@@ -53,48 +43,32 @@ plus neutral cards. Each class takes two neighbouring play styles from a ring of
 fortress, control and spells), so classes next to each other overlap and classes across the ring want opposite
 things.
 
-The classes are built from the bottom up. A designer would usually write a class's cards to fit its style. Here
-nobody writes them: a class is a set of weights on the card generator, saying what to make more of and what never
-to make. Its cards come out of those weights and the prices, the decks come out of its cards, and only then does
-play show what the class is really like. There are five spaces:
+The classes are built from the bottom up. Nobody writes a class's cards: a class is a set of weights on the card
+generator, saying what to make more of and what never to make. Five spaces lead from there to how it plays:
 
-- **Generation space:** the generator's weights, one for each option it can choose: 101 of them. A class is a
-  point in this space, and this is where a designer's idea of the class goes in.
-- **Pricing space:** what each ability costs: a hand-written value for each effect, times its group's scale (23
-  groups). The generator turns a price into a card's mana cost, or into fewer stats on a unit.
+- **Generation space:** the generator's weights, 101 of them. A class is a point here.
+- **Pricing space:** what each ability costs: a hand-written value for each effect, times its group's scale.
 - **Card space:** the cards the generator makes from the weights and the prices.
-- **Deck space:** every 30-card deck that can be built from a class's cards and the neutrals. Almost all of them
-  are decks nobody would play.
-- **Play-style space:** where a deck lands on the ring once it has been played. Six measures from its games
-  (how much of its damage hits the enemy hero, how wide its board is, and so on) add up to one point. The angle
-  is its style, and the length is how strongly it leans that way.
+- **Deck space:** every 30-card deck of a class's cards and neutrals, almost all of them decks nobody would play.
+- **Play-style space:** where a deck lands on the ring once played. Six measures from its games add up to one
+  point: the angle is its style, the length how strongly it leans that way.
 
 {{< demo src="/demos/tcg/spaces_diagram.html" title="Five spaces: from generator weights and prices to how a class plays" bar="0px" >}}
 
-The step from deck space to play-style space is where it matters which decks we measure. A class plays the way its
-good decks play, so play-style space only means something for the decks a good player would actually bring: the
-**Nash equilibrium** of the metagame, which the rest of this post builds up to. A deck search finds the best decks
-of every style, a matchup table plays them against each other, and the equilibrium says how often each is brought.
+A class plays the way its good decks play, so play-style space only means something for the decks a good player
+would actually bring: the **Nash equilibrium** of the metagame, which the rest of this post builds up to. What the
+metagame shows then feeds back into group prices, into single cards and, not yet, into the generator's weights.
 
-What the metagame shows feeds back three ways. Group prices move (pricing space), and the cards that carry a
-dominant deck get dearer one at a time (card space, directly). In time the generator's weights can move too, so a
-class that plays against its design is pulled back. That last one isn't done yet. The same ring is used at both
-ends: it sets the generator's weights, and it measures the decks that result. Even
-measured against random opponents, before any equilibrium, the styles already separate: five of the six classes'
-strongest decks lean their own way, and only Moss's lean elsewhere, to swarm. It's a proof of concept, and both
-the generator's weights and the prices can still move these. Prices are the same for every class: a style
-changes what gets made, never what it costs.
+Even against random opponents, before any equilibrium, the styles already separate: five of the six classes'
+strongest decks lean their own way, and only Moss's lean elsewhere, to swarm. Prices are the same for every class:
+a style changes what gets made, never what it costs.
 
 {{< demo src="/demos/tcg/playstyles_explainer.html" title="Play styles: the ring, what each style makes, and how it's measured" >}}
 
 ## Finding the best decks
 
-A deck is 30 cards from a few hundred, so there are far too many to try. The search for the best decks happens in
-two stages, and both look for the best deck. What changes is the opponent: first random decks, then the decks a
-good player would actually bring. Between the rounds of the second stage the cards are repriced, so the search,
-the metagame and the prices form one loop.
-
-The deck search and the pricing build on five papers:
+A deck is 30 cards from a few hundred, far too many to try. The search runs in two stages that differ only in the
+opponent: first random decks, then the decks a good player would bring. It builds on five papers:
 
 - Mouret and Clune, [*Illuminating search spaces by mapping elites*](https://arxiv.org/abs/1504.04909)
   (2015): MAP-Elites, the best solution of each kind rather than the single best.
@@ -109,19 +83,15 @@ The deck search and the pricing build on five papers:
 - Hernandez et al., [*Metagame Autobalancing for Competitive Multiplayer Games*](https://arxiv.org/abs/2006.04419)
   (IEEE CoG 2020): a game's parameters tuned until a target metagame emerges.
 
-The difference here is that the cards are generated rather than taken from an existing game, and the deck search,
-the metagame and the prices run as one loop.
+Here the cards are generated rather than taken from an existing game, and the deck search, the metagame and the
+prices run as one loop.
 
 ### Against random decks: MAP-Elites
 
-The first stage plays every candidate against a fixed field of random decks. That finds the decks that beat
-almost anything. So far that mostly means the most efficient cards rather than synergies, which this set doesn't
-have many of yet.
-
-A search for the single best deck would miss most of the game. Ember's 20 fittest decks all sit in four
-neighbouring style sectors around spells, yet the metagame needs Ember's best aggro deck too, to know whether
-it's too strong. MAP-Elites, a Quality-Diversity algorithm, searches for the
-best deck of each *kind*. It uses the ring as its map: each class gets 12 style sectors by 8 bands of length, and
+The first stage plays every candidate against a fixed field of random decks, which finds the decks that beat
+almost anything: so far mostly the most efficient cards, as this set has few synergies yet. A search for the single
+best deck would miss most of the game: Ember's 20 fittest decks all play around spells, yet the metagame needs
+Ember's best aggro deck too. MAP-Elites, a Quality-Diversity algorithm, searches for the best deck of each *kind*. It uses the ring as its map: each class gets 12 style sectors by 8 bands of length, and
 keeps the best deck found in each cell. The loop is short: pick an elite, swap a few cards, play the new deck, and
 keep it if its cell is empty or it beats the elite there. Weak decks are often the parents of strong ones in
 another cell.
@@ -131,22 +101,19 @@ another cell.
 Scoring a deck takes 32 games, two against each of its 16 opponents. So the search uses a second graph neural
 network, the **deck surrogate**, to predict each matchup before it's played. It reads both decks as one graph
 (cards, their abilities, and which cards each ability can affect) and predicts how often the first one wins. Before
-each batch it breeds candidate decks on its own predictions, and only the most promising are played. It keeps
-learning from the real games. With a third of the games, the surrogate-assisted search found decks that beat a
+each batch it breeds candidate decks on its own predictions, and only the most promising are played. With a third
+of the games, the surrogate-assisted search found decks that beat a
 plain search with the full budget about two games in three, after pretraining on that search's games. A deck only
 becomes an elite on real games, so the surrogate's mistakes cost time, not correctness.
 
 ### Against the metagame: Nash equilibrium and double oracle
 
-Beating random decks isn't the real test. The second stage takes each class's strongest decks and plays them
-against each other, which makes a matchup table. A table needs more than an average: a deck that beats
-everything except the deck everyone plays isn't the best deck. The answer is game theory. The **Nash
-equilibrium** is how often to play each deck so that nobody can do better by switching: the mix a good player
-would bring. Win rates from 20 games a pair are noisy (about ±11 points a pair), and on a replay of every pair the
-exact Nash mix moves half its weight. So the loop uses a smoothed version, a logit quantal response equilibrium
-(McKelvey and Palfrey, 1995): each deck is played more the better it does
-against the mix, never all or nothing. Its temperature (0.02) was set by hand, low enough to follow real edges.
-Class shares are steadier than single decks' shares.
+The second stage plays each class's strongest decks against each other, which makes a matchup table. A deck that
+beats everything except the deck everyone plays isn't the best deck, so the table needs game theory: the **Nash
+equilibrium** is how often to play each deck so that nobody can do better by switching. Win rates from 20 games a
+pair are noisy (about ±11 points), and replaying the pairs moves the exact Nash mix by half its weight. So the loop
+uses a smoothed version, a logit quantal response equilibrium (McKelvey and Palfrey, 1995): each deck is played
+more the better it does against the mix, at a temperature (0.02) set by hand.
 
 The table only holds decks we've found, and a deck nobody has tried could beat the whole mix. A loop in the style
 of **double oracle** (McMahan, Gordon and Blum, 2003) and PSRO
@@ -158,70 +125,55 @@ of **double oracle** (McMahan, Gordon and Blum, 2003) and PSRO
 3. Add those decks to the table.
 4. Reprice the cards against the mix (next section), and replay the table on the new prices.
 
-Unlike the textbook version it comes with no guarantee of converging: the best response is a search with a fixed
-budget, and the game itself changes every round as prices move. Each round's best new deck beat the mix it
-answered by between 51% and 75%, and that gap didn't close steadily.
+Unlike the textbook version it has no guarantee of converging: the best response is a budgeted search, and the
+prices change the game every round. Each round's best new deck beat the mix it answered 51–75% of the time, and
+that gap didn't close steadily.
 
 {{< demo src="/demos/tcg/nash_explainer.html" title="The metagame: the matchup table, Nash equilibrium and double oracle" >}}
 
 ## Pricing against the mix
 
-This is step 4 of each round above. Each card starts with a hand-written price, and after every round of double
-oracle two things change it:
+This is step 4 of each round above. Each card starts with a hand-written price, and two things change it:
 
 - **By group.** Cards are grouped by type and main effect (damage actions, draw units, and so on). A group whose
-  cards go with winning against the mix gets dearer; one that goes with losing gets cheaper. That tunes 23
-  numbers rather than 1,000 prices, so it needs few games. It's only a correlation over a few dozen decks, and
-  groups overlap with classes, so it partly rebalances classes by proxy.
+  cards go with winning against the mix gets dearer, one that goes with losing cheaper: 23 numbers rather than
+  1,000 prices. It's only a correlation over a few dozen decks, and groups overlap with classes.
 - **Card by card.** If one deck still wins more than 60% against the rest (a target set by hand), each of its
   cards is made a mana dearer in turn and the deck replayed on the same deals. This is the causal step: the cards
   whose nerf costs the deck most get dearer.
 
-The next round then plays on the new prices: a deck that dominated may fall back, and new best responses appear.
-
 {{< demo src="/demos/tcg/pricing_explainer.html" title="How cards get their prices: the first guess, group tuning and per-card fixes" >}}
 
-The hand-written values are only a first guess. A **cost model** learns a value for every card from the loop's
-matchups: a network reads the card alone and is trained so that the deck with more total value tends to win.
-Trained on copies of the set with stats and costs nudged at random, it values a plain unit at about 2.09 stat
-points a mana plus 1.5, close to the hand-written 2 a mana plus 1: a check that the rule is fair for this
-agent's play. In part 3 it gives a new set its starting prices, and the loop corrects what one card alone can't
-show: combos and build-around payoffs.
+The hand-written values are only a first guess. A **cost model**, a network that reads one card, learns each
+card's value from the loop's matchups. Trained on copies of the set with stats and costs nudged at random, it
+values a plain unit at about 2.09 stat points a mana plus 1.5, close to the hand-written 2 a mana plus 1. In part
+3 it gives a new set its starting prices, and the loop corrects what one card alone can't show: combos and
+build-around payoffs.
 
 ## The result
 
 Five rounds took the strongest deck's average against the table from 77% to 62% (77.0, 77.7, 71.7, 74.9 and
-63.6% in the rounds, 62.1% in the final table). That's the number the per-card fixes aim at, and the table
-changes every round, so it's a measure of progress rather than proof of balance. At the start one class, Ember,
-had the whole mix; at the end four classes share it, with about 12 decks in regular play. Nine cards were fixed
-one at a time and 165 changed price in all. The prices are tuned to this agent's play: a stronger player could
-find more.
+63.6% in the rounds, 62.1% in the final table). That's the number the per-card fixes aim at, and the table changes
+every round, so it measures progress rather than proving balance. One class, Ember, had the whole mix at the start;
+four share it at the end, with about 12 decks in regular play. Nine cards were fixed one at a time and 165 changed
+price in all, tuned to this agent's play.
 
 <!-- TODO: a chart of the five rounds (best deck vs field, effective classes), from results.md, 2026-11-26. -->
 
 ### How the metagame plays
 
-Back to the five spaces: play styles matter for the decks a good player brings. So each of the final table's 36
-decks played 32 games against decks drawn from the equilibrium mix, and its play style was measured in those
-games. Against strong decks every deck heals, absorbs and removes more, so the whole metagame shifts towards
-fortress and control. The ring below is centred on the metagame's average deck instead, so it shows how the decks
-people bring differ from each other.
+Back to the five spaces: each of the final table's 36 decks played 32 games against decks drawn from the
+equilibrium mix, and its play style was measured in those games. Against strong decks every deck heals, absorbs
+and removes more, so the ring is centred on the metagame's average deck: it shows how the decks people bring
+differ from each other.
 
 {{< demo src="/demos/tcg/metagame_styles.html" title="How the metagame plays: the final table's decks, measured against the equilibrium" bar="0px" >}}
 
 Of the four classes the mix really plays, two lean their own way: Bog and Glow. Moss's decks lean to control, and
-Frost's between control and spells, both away from fortress. Against random decks
-Moss leaned to swarm; against the metagame it plays control. That's the kind of thing this loop is for: the
+Frost's between control and spells, both away from fortress. That's the kind of thing this loop is for: the
 metagame pulls these classes away from their design, and part 3 can push back through the generator's weights.
-
-It isn't finished:
-
-- **One class is left out.** Meadow's best deck wins 45%. Its pool has the fewest strong cards, and lowering
-  prices across the board doesn't give a class better cards. The full set needs more for it.
-- **The target isn't reached yet.** The best deck is still just over 60%, and each round the game changes
-  under the search, because prices move.
-- **Not every class plays as designed.** In the metagame, Moss and Frost lean away from fortress, one of their
-  own styles. Their weights or their cards need another look in the full set.
+Meadow is left out altogether (its best deck wins 45%): its pool has the fewest strong cards, and prices alone
+can't give a class better cards.
 
 Browse every card of the final set, filtered by class, with what repricing changed and the decks of the final
 mix:
