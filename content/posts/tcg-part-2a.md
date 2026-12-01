@@ -84,49 +84,65 @@ changes what gets made, never what it costs.
 
 ## Finding the best decks
 
-A deck is 30 cards from a few hundred, so there are far too many to try. A search for the single best deck
-would also miss most of the game. Ember's 20 fittest decks from one search all sit in four neighbouring style
-sectors around spells, yet the metagame needs Ember's best aggro deck too, to know whether it's too strong.
+A deck is 30 cards from a few hundred, so there are far too many to try. The search for the best decks happens in
+two stages, and both look for the best deck. What changes is the opponent: first random decks, then the decks a
+good player would actually bring. Between the rounds of the second stage the cards are repriced, so the search,
+the metagame and the prices form one loop.
 
-MAP-Elites, a [Quality-Diversity](https://arxiv.org/abs/1504.04909) algorithm, searches for the best deck of
-each *kind*. It uses the ring as its map: each class gets 12 style sectors by 8 bands of length, and keeps the
-best deck found in each cell. The loop is short: pick an elite, swap a few cards, play the new deck, and keep it
-if its cell is empty or it beats the elite there. The search keeps a deck of every kind, and weak decks are often
-the parents of strong ones in another cell.
+### Against random decks: MAP-Elites
+
+The first stage plays every candidate against a fixed field of random decks. That finds the decks whose cards
+work together: synergies show up as decks that beat almost anything.
+
+A search for the single best deck would miss most of the game. Ember's 20 fittest decks all sit in four
+neighbouring style sectors around spells, yet the metagame needs Ember's best aggro deck too, to know whether
+it's too strong. MAP-Elites, a [Quality-Diversity](https://arxiv.org/abs/1504.04909) algorithm, searches for the
+best deck of each *kind*. It uses the ring as its map: each class gets 12 style sectors by 8 bands of length, and
+keeps the best deck found in each cell. The loop is short: pick an elite, swap a few cards, play the new deck, and
+keep it if its cell is empty or it beats the elite there. Weak decks are often the parents of strong ones in
+another cell.
 
 {{< demo src="/demos/tcg/map_elites_visualiser.html" title="MAP-Elites: the real search, one map per class on the ring of play styles" >}}
 
 Every deck the search tries costs 32 games. To spend fewer, a second network, the **deck surrogate**, predicts
 how a deck will do before it's played. It reads both decks as one graph (cards, their abilities, and which
 cards each ability can affect) and predicts the matchup. Before each batch it breeds candidate decks on its own
-predictions, and only the most promising are played. It keeps learning from the real games.
+predictions, and only the most promising are played. It keeps learning from the real games. With a third of the
+real games, the surrogate-assisted search found decks that beat the plain search's best decks 74% of the time. A
+deck only becomes an elite on real games, so the surrogate's mistakes cost time, not correctness.
 
-With a third of the real games, the surrogate-assisted search found decks that beat the plain search's best
-decks 74% of the time. A deck only becomes an elite on real games, so the surrogate's mistakes cost time, not
-correctness.
+### Against the metagame: Nash equilibrium and double oracle
 
-## Which decks would people play?
+Beating random decks isn't the real test. The second stage takes each class's strongest decks and plays them
+against each other, which makes a matchup table. A table needs more than an average: a deck that beats
+everything except the deck everyone plays isn't the best deck. The answer is game theory. The **Nash
+equilibrium** is how often to play each deck so that nobody can do better by switching: the mix a good player
+would bring. Win rates from 20 games a pair are noisy, so the loop uses a smoothed equilibrium that doesn't swing
+on every small edge.
 
-The search gives the strongest decks of each class. Played against each other, they make a matchup table, and a
-table needs more than an average: a deck that beats everything except the deck everyone plays isn't the best
-deck. The answer is an equilibrium: how often to play each deck so that nobody can do better by switching.
-Win rates from 20 games a pair are noisy, so the loop uses a smoothed equilibrium that doesn't swing on every
-small edge.
+The table only holds decks we've found, and a deck nobody has tried could beat the whole mix. **Double oracle**
+grows it, round by round:
 
-The table only holds decks we've found. **Double oracle** grows it: solve the mix, search each class for the best
-response to it, add those decks, solve again.
+1. Solve the table for the mix.
+2. Search each class for its best response to the mix: the same deck search, now playing against the mix
+   instead of random decks.
+3. Add those decks to the table.
+4. Reprice the cards against the mix (next section), and replay the table on the new prices.
 
 {{< demo src="/demos/tcg/nash_explainer.html" title="The metagame: the matchup table, Nash equilibrium and double oracle" >}}
 
 ## Pricing against the mix
 
-Each card starts with a hand-written price. Then two things change prices, each round of double oracle:
+This is step 4 of each round above. Each card starts with a hand-written price, and after every round of double
+oracle two things change it:
 
 - **By group.** Cards are grouped by type and main effect (damage actions, draw units, and so on). A group whose
   cards go with winning against the mix gets dearer; one that goes with losing gets cheaper. That tunes 23
   numbers rather than 1,000 prices, so it needs few games.
 - **Card by card.** If one deck still wins more than 60% against the rest, each of its cards is nerfed in turn
   and the deck replayed on the same deals. The cards it leans on most get dearer.
+
+The next round then plays on the new prices: a deck that dominated may fall back, and new best responses appear.
 
 {{< demo src="/demos/tcg/pricing_explainer.html" title="How cards get their prices: the first guess, group tuning and per-card fixes" >}}
 
