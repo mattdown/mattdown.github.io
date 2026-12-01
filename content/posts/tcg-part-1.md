@@ -19,7 +19,7 @@ What if an agent could **playtest** the set for you, playing thousands of games 
 This series tries that for a set of around 3,000 cards, for a game written from scratch:
 
 - **Part 1** (this post): a card generator, and an agent that can play cards it has never seen.
-- **Part 2:** balancing the set against the best decks, not the average one, as a method.
+- **[Part 2](/posts/tcg-part-2/):** balancing the set against the best decks, not the average one, as a method.
 - **Part 3:** the method on the full set of about 3,000 cards.
 - **Part 4:** using the tools to make an original game that stands on its own.
 
@@ -57,7 +57,7 @@ does, never by an ID, so the agent can play a card the first time it sees it. Tr
 a simple scripted player in 79% of games on 200 cards it never trained on.
 
 *Updated 1 December 2026: this first said 69%, which was measured on cards the agent had trained on. On
-held-out cards that agent won 62%; 79% is the improved agent from part 2.*
+held-out cards that agent won 62%; 79% is the improved agent from [part 2](/posts/tcg-part-2/).*
 
 ### 1. The board as a graph
 

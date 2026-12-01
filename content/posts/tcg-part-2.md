@@ -2,16 +2,14 @@
 title: "Using AI Playtesting to Design an Original Trading Card Game, Part 2: Balancing Against the Best Decks"
 images: ["/images/tcg/tcg_part2_thumbnail.jpg"]
 description: "Pricing a generated card set against the decks players would actually build: MAP-Elites deck search with a deck surrogate, the metagame's equilibrium, double oracle, and price changes by card group and card by card."
-date: 2026-11-26
+date: 2026-12-01
 mathjax: false
 tags: ["TCG", "Machine Learning", "ML", "AI", "Graph Neural Networks", "GNNs", "Game Theory", "Quality-Diversity", "MAP-Elites"]
-draft: true
+draft: false
 thumbnail: "/images/tcg/tcg_part2_thumbnail.jpg"
 series: "Using AI Playtesting to Design an Original Trading Card Game"
 repository: "https://github.com/mattdown/TCG-Project"
 ---
-
-<!-- TODO before publishing: the llms.txt entry (part 2's link and summary). -->
 
 [Part 1](/posts/tcg-part-1/) ended on a problem. Most generated cards were ones a designer might write, but a few
 were much too cheap: *Mire Gossip* drew 4 cards for 1 mana. Each effect was priced by what it's worth in an
@@ -35,8 +33,6 @@ weak. Three changes since part 1:
   which is a hundred times cheaper.
 - **Fine-tuned on classes.** The current agent, v8, wins 78.5% on held-out cards of the class set. Held-out
   cards still come from the same grammar, so this is generalisation to new cards, not new kinds of effect.
-
-<!-- TODO: a figure? the agent-over-time table from results.md, or leave it to the repo. -->
 
 ## Classes and play styles
 
@@ -161,8 +157,6 @@ every round, so it measures progress rather than proving balance. One class, Emb
 four share it at the end, with about 12 decks in regular play. Nine cards were fixed one at a time and 165 changed
 price in all, tuned to this agent's play.
 
-<!-- TODO: a chart of the five rounds (best deck vs field, effective classes), from results.md, 2026-11-26. -->
-
 ### How the metagame plays
 
 Back to the five spaces: each of the final table's 36 decks played 32 games against decks drawn from the
@@ -200,8 +194,6 @@ the standout build-around cards that really tie a deck together. Right now the s
 ability cards. With the extended grammar, I think it will need a deeper hierarchy of complexity, with cards that
 drive synergy, to give the decks that extra depth and richness. We already have a strong backbone of cards and
 solid tools; now it's time to pull everything together.
-
-<!-- TODO: link to the game, if the client is playable by then. -->
 
 The [repository](https://github.com/mattdown/TCG-Project) has the rest: every measurement, the design, and how to
 run the demos and the game yourself.

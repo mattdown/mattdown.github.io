@@ -8,7 +8,7 @@ A blog series about generating and balancing a set of about 3,000 cards for an o
 
 - [Part 1: Generating Cards and a GNN Agent](https://mattdown.ai/posts/tcg-part-1/): the card generator, an agent (GATv2 layers, PPO self-play) that plays cards it has never seen and beats a scripted player in 79% of games on 200 unseen cards, and a basic balance pass. Mostly interactive demos.
 - [Source code and details](https://github.com/mattdown/TCG-Project): the README covers card generation, the agent's architecture and training, benchmarks, the balance pass, known problems, related work, the game's rules and how to run everything.
-- Part 2 (planned): balancing against the strongest decks as a method, on 1,000 cards: classes and play styles, MAP-Elites deck search with a deck surrogate, the metagame's Nash equilibrium and double oracle, and pricing from the metagame.
+- [Part 2: Balancing Against the Best Decks](https://mattdown.ai/posts/tcg-part-2/): balancing a 1,000-card set against the strongest decks, as a method. Classes are generator weights over six play styles on a ring; MAP-Elites deck search, steered by a deck-graph GNN surrogate; a matchup table of each class's best decks, its smoothed (logit quantal response) equilibrium and a double-oracle-style loop; prices tuned by card group and card by card between rounds. Over five rounds the strongest deck's average against the table fell from 77% to 62%. Mostly interactive demos.
 - Part 3 (planned): the method on the full set of about 3,000 cards, with a more expressive grammar.
 - Part 4 (planned): using the tools to design an original game.
 
@@ -20,3 +20,13 @@ A blog series about generating and balancing a set of about 3,000 cards for an o
 - [GNN visualiser 2](https://mattdown.ai/demos/tcg/gnn_visualiser_2.html): one GATv2 layer, step by step.
 - [GNN visualiser 3](https://mattdown.ai/demos/tcg/gnn_visualiser_3.html): the policy and value heads.
 - [Card lab](https://mattdown.ai/demos/tcg/card_lab.html): the first 200 cards and the draws that were thrown away.
+
+## Interactive demos from part 2
+
+- [Five spaces](https://mattdown.ai/demos/tcg/spaces_diagram.html): generator weights and prices make the cards, decks and play styles, and the metagame feeds back.
+- [Play styles](https://mattdown.ai/demos/tcg/playstyles_explainer.html): the ring of six play styles, what each makes and how it's measured.
+- [MAP-Elites](https://mattdown.ai/demos/tcg/map_elites_visualiser.html): the real deck search, one map per class on the ring.
+- [The metagame](https://mattdown.ai/demos/tcg/nash_explainer.html): the matchup table, Nash and smoothed equilibria, and double oracle.
+- [Card prices](https://mattdown.ai/demos/tcg/pricing_explainer.html): the first guess, group tuning and per-card fixes.
+- [How the metagame plays](https://mattdown.ai/demos/tcg/metagame_styles.html): the final table's decks on the ring, against the equilibrium.
+- [Card explorer](https://mattdown.ai/demos/tcg/card_explorer.html): all 1,000 cards by class, with what repricing changed and the metagame's decks.
