@@ -89,6 +89,20 @@ two stages, and both look for the best deck. What changes is the opponent: first
 good player would actually bring. Between the rounds of the second stage the cards are repriced, so the search,
 the metagame and the prices form one loop.
 
+The deck search builds on three papers:
+
+- Mouret and Clune, [*Illuminating search spaces by mapping elites*](https://arxiv.org/abs/1504.04909)
+  (2015): MAP-Elites, the best solution of each kind rather than the single best.
+- Fontaine et al., [*Mapping Hearthstone Deck Spaces through MAP-Elites with Sliding
+  Boundaries*](https://arxiv.org/abs/1904.10656) (GECCO 2019): MAP-Elites over Hearthstone decks, played by a
+  scripted agent, with a map whose boundaries follow the decks it finds.
+- Zhang, Fontaine, Hoover and Nikolaidis, [*Deep Surrogate Assisted MAP-Elites for Automated Hearthstone
+  Deckbuilding*](https://arxiv.org/abs/2112.03534) (GECCO 2022): a network that predicts how a deck will do
+  steers the search, so fewer decks need playing.
+
+The difference here is that the cards aren't fixed: they're generated, and repriced between rounds of the
+search.
+
 ### Against random decks: MAP-Elites
 
 The first stage plays every candidate against a fixed field of random decks. That finds the decks whose cards
@@ -96,7 +110,7 @@ work together: synergies show up as decks that beat almost anything.
 
 A search for the single best deck would miss most of the game. Ember's 20 fittest decks all sit in four
 neighbouring style sectors around spells, yet the metagame needs Ember's best aggro deck too, to know whether
-it's too strong. MAP-Elites, a [Quality-Diversity](https://arxiv.org/abs/1504.04909) algorithm, searches for the
+it's too strong. MAP-Elites, a Quality-Diversity algorithm, searches for the
 best deck of each *kind*. It uses the ring as its map: each class gets 12 style sectors by 8 bands of length, and
 keeps the best deck found in each cell. The loop is short: pick an elite, swap a few cards, play the new deck, and
 keep it if its cell is empty or it beats the elite there. Weak decks are often the parents of strong ones in
