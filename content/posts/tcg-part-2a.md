@@ -57,8 +57,8 @@ nobody writes them: a class is a set of weights on the card generator, saying wh
 to make. Its cards come out of those weights, the decks come out of its cards, and only then does play show what
 the class is really like. There are four spaces, each made from the one before:
 
-- **Generation space:** the generator's weights. A class is a point here, and this is where a designer's idea of
-  the class goes in.
+- **Generation space:** the generator's weights, one for each option it can choose: 101 of them. A class is a
+  point in this space, and this is where a designer's idea of the class goes in.
 - **Card space:** the cards those weights produce.
 - **Deck space:** every 30-card deck that can be built from a class's cards and the neutrals. Almost all of them
   are decks nobody would play.
