@@ -1,0 +1,175 @@
+---
+title: "Using AI Playtesting to Design an Original Trading Card Game, Part 2a: Balancing Against the Best Decks"
+description: "Pricing a generated card set against the decks players would actually build: MAP-Elites deck search with a deck surrogate, the metagame's equilibrium, double oracle, and price changes by card group and card by card."
+date: 2026-11-26
+mathjax: false
+tags: ["TCG", "Machine Learning", "ML", "AI", "Graph Neural Networks", "GNNs", "Game Theory", "Quality-Diversity", "MAP-Elites"]
+draft: true
+series: "Using AI Playtesting to Design an Original Trading Card Game"
+repository: "https://github.com/mattdown/TCG-Project"
+---
+
+<!-- TODO before publishing: thumbnail and images (front matter), the llms.txt entry, and the
+     batched part 1 corrections (the 69% was on cards v4 trained on: 61.8% held-out). -->
+
+[Part 1](/posts/tcg-part-1/) ended on a problem. Most generated cards were ones a designer might write, but a few
+were much too cheap: *Mire Gossip* drew 4 cards for 1 mana. Each effect was priced by what it's worth in an
+average deck, and nobody plays an average deck. Players find the strongest decks, and a set is only as balanced
+as the strongest decks allow.
+
+This post is about the method for fixing that: find the best decks, work out which ones a good player would
+actually bring, and price the cards against those. It runs on a set of 1,000 cards. The series is now in four
+parts:
+
+- **Part 1:** a card generator, and an agent that can play cards it has never seen.
+- **Part 2a** (this post): balancing against the best decks, as a method.
+- **Part 2b:** the method on the full set of about 3,000 cards, with the genre's usual mechanics.
+- **Part 3:** using the tools to make an original game that stands on its own.
+
+As before, the post is mostly interactive demos, and each one stands alone. The details are in the
+[GitHub repository](https://github.com/mattdown/TCG-Project).
+
+## A stronger player
+
+Balancing against the best decks only works if the agent plays them well. A weak player makes strong cards look
+weak. Three changes since part 1:
+
+- **A longer run.** Part 1's agent was fine-tuned in short steps. Trained from scratch for 3,000 iterations
+  (about a day on a laptop CPU), the new one wins 79% against the scripted player on cards it has never seen,
+  up from 62%.
+- **Searching its turn.** Before it commits, the agent tries a few lines of play for the rest of its turn and
+  keeps the one its value head likes best. That adds 7 to 9 points, for about 90 ms a decision. It never sees
+  the opponent's hand: it guesses the hidden cards from the set.
+- **Fine-tuned on classes.** The current agent, v8, was fine-tuned on a set with classes (below). On the set in
+  this post, which it never trained on, it wins 74.5%.
+
+<!-- TODO: a figure? the agent-over-time table from results.md, or leave it to the repo. -->
+
+## Classes and play styles
+
+Part 1's decks drew from the whole set. Now the set has six classes, as in Hearthstone, and a deck is one class
+plus neutral cards. Each class takes two neighbouring play styles from a ring of six (aggro, swarm, growth,
+fortress, control and spells), so classes next to each other overlap and classes across the ring want opposite
+things.
+
+The classes are built from the bottom up. A designer would usually write a class's cards to fit its style. Here
+nobody writes them: a class is a set of weights on the card generator, saying what to make more of and what never
+to make. Its cards come out of those weights, the decks come out of its cards, and only then does play show what
+the class is really like. There are four spaces, each made from the one before:
+
+- **Generation space:** the generator's weights. A class is a point here, and this is where a designer's idea of
+  the class goes in.
+- **Card space:** the cards those weights produce.
+- **Deck space:** every 30-card deck that can be built from a class's cards and the neutrals.
+- **Play-style space:** where a deck lands on the ring once it has been played. Six measures from its games
+  (how much of its damage hits the enemy hero, how wide its board is, and so on) add up to one point. The angle
+  is its style, and the length is how strongly it leans that way.
+
+The same ring is used at both ends: it sets the generator's weights, and it measures the decks that result. So we
+can check whether a class's strongest decks play the way its weights intended. Against random opponents, before
+any metagame, the styles already separate: five of the six classes lean their own way, and only Moss's strongest
+decks lean elsewhere, to swarm. It's a proof of concept, and both the generator's weights and the prices can
+still move these. Prices are the same for every class: a style changes what gets made, never what it costs.
+
+{{< demo src="/demos/tcg/playstyles_explainer.html" title="Play styles: the ring, what each style makes, and how it's measured" >}}
+
+## Finding the best decks
+
+A deck is 30 cards from a few hundred, so there are far too many to try. A search for the single best deck
+would also miss most of the game. Ember's 20 fittest decks from one search all sit in four neighbouring style
+sectors around spells, yet the metagame needs Ember's best aggro deck too, to know whether it's too strong.
+
+MAP-Elites, a [Quality-Diversity](https://arxiv.org/abs/1504.04909) algorithm, searches for the best deck of
+each *kind*. It uses the ring as its map: each class gets 12 style sectors by 8 bands of length, and keeps the
+best deck found in each cell. The loop is short: pick an elite, swap a few cards, play the new deck, and keep it
+if its cell is empty or it beats the elite there. The search keeps a deck of every kind, and weak decks are often
+the parents of strong ones in another cell.
+
+{{< demo src="/demos/tcg/map_elites_visualiser.html" title="MAP-Elites: the real search, one map per class on the ring of play styles" >}}
+
+Every deck the search tries costs 32 games. To spend fewer, a second network, the **deck surrogate**, predicts
+how a deck will do before it's played. It reads both decks as one graph (cards, their abilities, and which
+cards each ability can affect) and predicts the matchup. Before each batch it breeds candidate decks on its own
+predictions, and only the most promising are played. It keeps learning from the real games.
+
+With a third of the real games, the surrogate-assisted search found decks that beat the plain search's best
+decks 74% of the time. A deck only becomes an elite on real games, so the surrogate's mistakes cost time, not
+correctness.
+
+## Which decks would people play?
+
+The search gives the strongest decks of each class. Played against each other, they make a matchup table, and a
+table needs more than an average: a deck that beats everything except the deck everyone plays isn't the best
+deck. The answer is an equilibrium: how often to play each deck so that nobody can do better by switching.
+Win rates from 20 games a pair are noisy, so the loop uses a smoothed equilibrium that doesn't swing on every
+small edge.
+
+The table only holds decks we've found. **Double oracle** grows it: solve the mix, search each class for the best
+response to it, add those decks, solve again.
+
+{{< demo src="/demos/tcg/nash_explainer.html" title="The metagame: the matchup table, Nash equilibrium and double oracle" >}}
+
+## Pricing against the mix
+
+Each card starts with a hand-written price. Then two things change prices, each round of double oracle:
+
+- **By group.** Cards are grouped by type and main effect (damage actions, draw units, and so on). A group whose
+  cards go with winning against the mix gets dearer; one that goes with losing gets cheaper. That tunes 23
+  numbers rather than 1,000 prices, so it needs few games.
+- **Card by card.** If one deck still wins more than 60% against the rest, each of its cards is nerfed in turn
+  and the deck replayed on the same deals. The cards it leans on most get dearer.
+
+{{< demo src="/demos/tcg/pricing_explainer.html" title="How cards get their prices: the first guess, group tuning and per-card fixes" >}}
+
+## The result
+
+Five rounds took the best deck from 77% against the field to 62%. At the start one class, Ember, had the whole
+mix; at the end four classes share it, with about 12 decks in regular play. Nine cards were fixed one at a time
+and 165 changed price in all.
+
+<!-- TODO: a chart of the five rounds (best deck vs field, effective classes), from results.md, 2026-11-26. -->
+
+It isn't finished:
+
+- **One class is left out.** Meadow's best deck wins 45%. Its pool has the fewest strong cards, and lowering
+  prices across the board doesn't give a class better cards. The full set needs more for it.
+- **The target isn't reached yet.** The best deck is still just over 60%, and each round the game changes
+  under the search, because prices move.
+- **Not every class plays as designed.** Moss's strongest decks lean to swarm, away from its own styles. Its
+  weights or its cards need another look in the full set.
+
+Building the explainers turned up real bugs. The equilibrium solver cycled instead of settling, and a
+"choose one" card was priced by its first option, which made *Ember Gossip* ("draw 2, or summon two 2/1s")
+cost 10 mana. Most choose-ones weren't real choices either: one option was usually worth a quarter of the
+other. All of this was fixed and the whole loop re-run from a newly generated set, which is what the demos
+show. Explaining the method to someone else is a good way to test it.
+
+Browse every card of the final set, filtered by class, with what repricing changed and the decks of the final
+mix:
+
+{{< demo src="/demos/tcg/card_explorer.html" title="Card explorer: the 1,000 cards, by class, with the metagame's decks" height="85vh" >}}
+
+## A learned price
+
+Hand-written prices are a guess. A **cost model** learns a value for every card from matchups instead: a network
+reads the card alone and is trained so that the deck with more total value tends to win. Given no rule about
+stats, it worked out that a plain unit is worth about 2.09 stat points a mana plus 1.5, against the
+generator's hand-written 2 a mana plus 1. Part 2b prices with it.
+
+## What's next
+
+Part 2b runs the method on the full set:
+
+- **A bigger grammar.** The genre's usual mechanics: more triggers, more things to count, and effects that
+  reach the discard pile and the deck.
+- **About 3,000 cards,** priced by the learned cost model and balanced by the loop.
+- **Decks that hold together.** Each class leans to two jobs (tribes), but the search's best decks drift away
+  from them: building around a job doesn't pay yet.
+- **The final balance,** once, on the full set, with the agent fine-tuned on it.
+
+<!-- TODO: link to the game, if the client is playable by then. -->
+
+The [repository](https://github.com/mattdown/TCG-Project) has the rest: every measurement, the design, and how to
+run the demos and the game yourself.
+
+*AI was used to help build this project, write this post and generate the game's assets.*
