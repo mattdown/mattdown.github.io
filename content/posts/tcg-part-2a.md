@@ -60,16 +60,25 @@ the class is really like. There are four spaces, each made from the one before:
 - **Generation space:** the generator's weights. A class is a point here, and this is where a designer's idea of
   the class goes in.
 - **Card space:** the cards those weights produce.
-- **Deck space:** every 30-card deck that can be built from a class's cards and the neutrals.
+- **Deck space:** every 30-card deck that can be built from a class's cards and the neutrals. Almost all of them
+  are decks nobody would play.
 - **Play-style space:** where a deck lands on the ring once it has been played. Six measures from its games
   (how much of its damage hits the enemy hero, how wide its board is, and so on) add up to one point. The angle
   is its style, and the length is how strongly it leans that way.
 
+{{< demo src="/demos/tcg/spaces_diagram.html" title="Four spaces: from generator weights to how a class plays" bar="0px" >}}
+
+The step from deck space to play-style space is where it matters which decks we measure. A class plays the way its
+good decks play, so play-style space only means something for the decks a good player would actually bring: the
+**Nash equilibrium** of the metagame, which the rest of this post builds up to. A deck search finds the best decks
+of every style, a matchup table plays them against each other, and the equilibrium says how often each is brought.
+
 The same ring is used at both ends: it sets the generator's weights, and it measures the decks that result. So we
-can check whether a class's strongest decks play the way its weights intended. Against random opponents, before
-any metagame, the styles already separate: five of the six classes lean their own way, and only Moss's strongest
-decks lean elsewhere, to swarm. It's a proof of concept, and both the generator's weights and the prices can
-still move these. Prices are the same for every class: a style changes what gets made, never what it costs.
+can check whether a class plays the way its weights intended, and change the weights or the prices if not. Even
+measured against random opponents, before any equilibrium, the styles already separate: five of the six classes'
+strongest decks lean their own way, and only Moss's lean elsewhere, to swarm. It's a proof of concept, and both
+the generator's weights and the prices can still move these. Prices are the same for every class: a style
+changes what gets made, never what it costs.
 
 {{< demo src="/demos/tcg/playstyles_explainer.html" title="Play styles: the ring, what each style makes, and how it's measured" >}}
 
