@@ -110,7 +110,7 @@ The second stage plays each class's strongest decks against each other, which ma
 beats everything except the deck everyone plays isn't the best deck, so the table needs game theory: the **Nash
 equilibrium** is how often to play each deck so that nobody can do better by switching. Win rates from 20 games a
 pair are noisy (about ±11 points), and replaying the pairs moves the exact Nash mix by half its weight. So the loop
-uses a smoothed version, a logit quantal response equilibrium ([McKelvey and Palfrey, 1995](https://doi.org/10.1006/game.1995.1023)): each deck is played
+uses a smoothed version, a logit quantal response equilibrium ([McKelvey and Palfrey, 1995](https://econweb.ucsd.edu/~jandreoni/Econ264/papers/McKelvey%20Palfrey%20GEB%201995.pdf)): each deck is played
 more the better it does against the mix, at a temperature (0.02) set by hand.
 
 The table only holds decks we've found, and a deck nobody has tried could beat the whole mix. A loop in the style
