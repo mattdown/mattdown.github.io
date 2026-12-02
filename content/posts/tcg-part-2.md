@@ -49,7 +49,8 @@ generator, saying what to make more of and what never to make. Five spaces lead 
 - **Card space:** the cards the generator makes from the weights and the prices.
 - **Deck space:** every 30-card deck of a class's cards and neutrals, almost all of them decks nobody would play.
 - **Play-style space:** where a deck lands on the ring once played. Six measures from its games add up to one
-  point: the angle is its style, the length how strongly it leans that way.
+  point: the angle is its style, the length how strongly it leans that way. The ring is a picture: a point on it
+  keeps less than half of what the six measures say.
 
 {{< demo src="/demos/tcg/spaces_diagram.html" title="Five spaces: from generator weights and prices to how a class plays" bar="0px" >}}
 
@@ -66,7 +67,8 @@ a style changes what gets made, never what it costs.
 ## Finding the best decks
 
 A deck is 30 cards from a few hundred, far too many to try. The search runs in two stages that differ only in the
-opponent: first random decks, then the decks a good player would bring. It builds on five papers:
+opponent: first random decks, then the decks a good player would bring. The first is really the second's round
+zero, since random decks are the metagame before there is one. The method builds on five papers:
 
 - Mouret and Clune, [*Illuminating search spaces by mapping elites*](https://arxiv.org/abs/1504.04909)
   (2015): MAP-Elites, the best solution of each kind rather than the single best.
@@ -186,6 +188,8 @@ Part 3 runs the method on the full set:
 - **About 3,000 cards,** priced by the learned cost model and balanced by the loop.
 - **Decks that hold together.** Each class leans to two jobs (tribes), but the search's best decks drift away
   from them: building around a job doesn't pay yet.
+- **One search, not two.** The search against random decks becomes the loop's first round, and a deck's play
+  style becomes the six measures themselves, taken against the metagame, with the ring as the picture.
 - **The final balance,** once, on the full set, with the agent fine-tuned on it.
 
 These first two parts have been about getting the tools together to build the game. The focus has been on
