@@ -17,8 +17,8 @@ average deck, and nobody plays an average deck. Players find the strongest decks
 as the strongest decks allow.
 
 This post is the method for fixing that, on a set of 1,000 cards: find the best decks, work out which ones a good
-player would actually bring, and price the cards against those. Part 3 runs it on the full set of about 3,000
-cards, and part 4 uses the tools to make an original game. As before, the post is mostly interactive demos, and
+player would actually bring, and price the cards against those. Part 3 runs it on a bigger set of 2,000 cards
+(200 for each class and 800 neutrals), and part 4 uses the tools to make an original game. As before, the post is mostly interactive demos, and
 the details are in the [GitHub repository](https://github.com/mattdown/TCG-Project).
 
 ## A stronger player
@@ -185,12 +185,12 @@ Part 3 runs the method on the full set:
 
 - **A bigger grammar.** The genre's usual mechanics: more triggers, more things to count, and effects that
   reach the discard pile and the deck.
-- **About 3,000 cards,** priced by the learned cost model and balanced by the loop.
+- **2,000 cards,** 200 for each class and 800 neutrals, priced by the learned cost model and balanced by the loop.
 - **Decks that hold together.** Each class leans to two jobs (tribes), but the search's best decks drift away
   from them: building around a job doesn't pay yet.
 - **One search, not two.** The search against random decks becomes the loop's first round, and a deck's play
   style becomes the six measures themselves, taken against the metagame, with the ring as the picture.
-- **The final balance,** once, on the full set, with the agent fine-tuned on it.
+- **The balance on the full set,** with the agent fine-tuned on it, and how close a loop like this can get.
 
 These first two parts have been about getting the tools together to build the game. The focus has been on
 proving the approach works, not on fine-tuning the design. Looking at the generated cards, the decks are missing

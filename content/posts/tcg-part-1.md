@@ -20,7 +20,7 @@ This series tries that for a set of around 3,000 cards, for a game written from 
 
 - **Part 1** (this post): a card generator, and an agent that can play cards it has never seen.
 - **[Part 2](/posts/tcg-part-2/):** balancing the set against the best decks, not the average one, as a method.
-- **Part 3:** the method on the full set of about 3,000 cards.
+- **Part 3:** the method on a bigger set of 2,000 cards.
 - **Part 4:** using the tools to make an original game that stands on its own.
 
 The post is mostly interactive demos. Each one stands alone, so skip to whichever interests you. The details
