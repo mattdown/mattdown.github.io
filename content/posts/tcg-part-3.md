@@ -69,14 +69,17 @@ Two smaller changes mattered too:
 
 Part 2's search ran twice: first against random decks, then against the metagame, each on the **ring**. The ring
 is a good picture: six style measures summed as arrows 60 degrees apart, so a deck's angle is its style and its
-length how strongly it leans. But a picture is all it is. The six measures span almost five independent dimensions,
-and the ring keeps only 30–46% of what they say. Two decks at the same point on the ring can play very differently,
-and the search was keeping only one of them.
+length how strongly it leans. But a picture is all it is. When I made the switch, the six measures spanned almost five
+independent dimensions, and the ring kept only 30–46% of what they say. The measures have been refined since and
+agree with each other more, but even in a search against the metagame no flat view keeps more than about two
+thirds. Two decks at the same point on the ring can play very differently, and a map on the ring keeps only one of
+them.
 
-So the search now works on the six measures themselves. Each class's map is a **centroidal Voronoi tessellation**
+So the search now works on the six measures themselves. The map is a **centroidal Voronoi tessellation**
 (CVT; [Vassiliades, Chatzilygeroudis and Mouret, 2017](https://arxiv.org/abs/1610.05729)): 200 points spread
 through the six-dimensional style space by k-means over the decks seen so far, each owning the region of decks
-nearest to it. MAP-Elites keeps the best deck in each region, exactly as before. Like part 2's sliding bands, the
+nearest to it. The classes share the regions, and MAP-Elites keeps each class's best deck in each one, exactly as
+before. Like part 2's sliding bands, the
 points move as the search learns where decks actually land, so the map doesn't waste cells on styles nobody plays.
 
 The two stages also became one loop. Round 0 is the search against random decks, since random decks are the
@@ -84,9 +87,6 @@ metagame before there is one. Every round after that searches against the curren
 on how the metagame's own decks play against it, and each class adds its best deck plus up to two from other
 regions within 2 points of its best: the strongest deck of a different kind, not just a copy of the best one.
 
-<!-- TODO: the new MAP-Elites demo: the CVT map in six dimensions, projected to 2-D (onto the ring), with the
-     centroids, their regions, the elites by fitness, and a search against the mix replayed from a run saved with
-     --history. -->
 {{< demo src="/demos/tcg/cvt_map_elites.html" title="MAP-Elites on six measures: a map that follows the decks" >}}
 
 On part 2's set, with part 2's agent, the single loop reached part 2's final balance (a best deck of 63.9% against
@@ -188,8 +188,8 @@ round. Shrinking the steps over the rounds, or averaging the prices across them,
 
 ## How close is this to balanced?
 
-Every number above is measured against the decks the search found: about 1,500 tries per class per round, in a
-space of 30-card decks from 2,000 cards. The search is good at finding the best deck of every *kind*. It's not built
+Every number above is measured against the decks the search found: 1,500 decks a round for all six classes,
+about 250 each, in a space of 30-card decks from 2,000 cards. The search is good at finding the best deck of every *kind*. It's not built
 to find a narrow combo of three cards that only work together, because a half-built combo scores badly and the
 search drops it before it's finished. Each round's decks play only 9 to 11% of the set. Some synergies in the other
 90% have probably never been tried.
