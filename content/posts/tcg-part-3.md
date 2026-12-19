@@ -11,8 +11,8 @@ series: "Using AI Playtesting to Design an Original Trading Card Game"
 repository: "https://github.com/mattdown/TCG-Project"
 ---
 
-<!-- DRAFT. Still to decide: which set is part 3's (p3t, the best table, or p3w, with the vanilla floor);
-     the new MAP-Elites demo (placeholder below); the card explorer build for this set; the thumbnail. -->
+<!-- DRAFT. Part 3's set is p3w after the damped rounds (best table, 2026-12-18). Still to do: the card explorer
+     build for it; the thumbnail. -->
 
 [Part 2](/posts/tcg-part-2/) built a method on 1,000 cards: find the best decks, work out which ones a good player
 would bring, and price the cards against those. This post runs it on a set twice the size, 200 cards for each of
@@ -144,7 +144,7 @@ stat point of worth, and doing something less than a quarter of the times they w
 narrowed triggers: that one fires 12% of the time.
 
 Two plain units with the same stats are better design than one with those stats and an ability that never matters,
-so the 97 lost their abilities and were priced as plain units. That set, p3t, gave the best final table of any.
+so the 97 lost their abilities and were priced as plain units. That set, p3t, gave the best final table so far.
 
 Stripping abilities exposed a gap at the cheap end: with almost no vanilla 1-drops in the set, the cost model had
 nothing to compare cheap abilities with. A floor now puts every plain unit at or above the hand-written line for
@@ -162,9 +162,10 @@ final table, after the last round's prices:
 | p3h | units retagged to their class's home jobs | 4 | 17.0 | 3.5 | 41% | 58.3% |
 | p3c | the cheap end of the curve filled | 4 | 17.4 | 5.5 | 26% | 59.4% |
 | p3s | priced in small steps | 4 | 8.9 | 5.6 | 28% | 63.2% |
-| **p3t** | **97 abilities stripped** | 4 | **20.8** | 5.3 | 32% | **56.7%** |
+| p3t | 97 abilities stripped | 4 | 20.8 | 5.3 | 32% | 56.7% |
 | p3v | 25 more stripped, a floor for cheap vanillas | 6 | 14.8 | 5.3 | 26% | 60.4% |
 | p3w | the floor at every cost | 6 | 18.6 | 4.1 | 50% | 59.7% |
+| **p3w, damped** | **six more rounds with damped steps** | 6 | **22.2** | 4.2 | 49% | **55.6%** |
 
 For comparison, part 2 ended at about 12 effective decks, four classes and a best deck of 62%. Meadow, the class
 part 2 left out because "prices alone can't give a class better cards", is in every part-3 mix and sometimes
@@ -176,11 +177,35 @@ Bog deck winning 62.9% against the table, about ten points better than anything 
 numbers flattered the set. After p3c, with those decks added, the best of 60 fresh decks reached 59.0% against the
 table's own 59.4%. The loop held.
 
-**Does it settle?** Not quite. After p3w's second, fourth and sixth rounds the final tables stay in a band (16 to 19
-effective decks, a best deck of 58 to 60%), but the leading class rotates: Frost, then Ember, then Meadow. Each
-round reprices over 200 cards, mostly through group prices, and with 36 decks a group's correlation with winning
-is about as noisy as the threshold that's meant to filter noise out. The prices chase whichever class led last
-round. Shrinking the steps over the rounds, or averaging the prices across them, should let it settle.
+**Does it settle?** At first, no. After p3w's second, fourth and sixth rounds the final tables stayed in a band
+(16 to 19 effective decks, a best deck of 58 to 60%), but the leading class rotated: Frost, then Ember, then
+Meadow. Each round repriced over 200 cards, and the prices chased whichever class had led the round before.
+
+Two things caused it. With 36 decks, a group's correlation with winning is noisy: about ±0.16 by chance alone,
+and the threshold meant to filter noise out was 0.15, so noise went through as signal. And the step never
+shrank, so the prices never stopped moving. The fix is three small dampers, the kind any iterative method with
+a noisy gradient uses:
+
+- **A noise threshold that scales with the table.** A group's price moves only if its correlation clears two
+  standard errors for the number of decks in that round's table (about 0.31 for 44 decks).
+- **Shrinking steps.** Each round's step and cap are three quarters of the last round's.
+- **Averaged prices.** The final prices are the average of the last three rounds'. When iterates circle a fixed
+  point, their average is nearer to it than any one of them.
+
+Six damped rounds from p3w's prices did settle. The cards repriced each round went 200, then 3, 36, 0, 42 and 5,
+and after the third round no group's price changed direction. The final table is the best of the part:
+
+| | Effective decks | Effective classes | Top class | Best deck vs the field | Class win rates |
+|---|---|---|---|---|---|
+| p3w, before | 18.6 | 4.1 | 50% | 59.7% | 45 to 55% |
+| **p3w, damped** | **22.2** | 4.2 | 49% | **55.6%** | **48 to 53%** |
+
+The classes' win rates against the metagame now sit within five points of each other, half the spread of any
+earlier set. One number still looks off: Moss is half the mix. That share doesn't mean much on its own. The
+mix leans hard on the few best decks, and Moss's best is only slightly ahead. Moss wins 53% against the
+metagame, three points above the average. Which class tops the mix still changes from round to round, even when
+a round reprices no cards at all, because each round adds the new counters the search happened to find. The
+prices have settled; the measurement of them still wobbles a little.
 
 <!-- TODO once the set is chosen: "How the metagame plays" (metagame_styles on the final table) and the card
      explorer for this set. -->
@@ -191,8 +216,8 @@ round. Shrinking the steps over the rounds, or averaging the prices across them,
 Every number above is measured against the decks the search found: 1,500 decks a round for all six classes,
 about 250 each, in a space of 30-card decks from 2,000 cards. The search is good at finding the best deck of every *kind*. It's not built
 to find a narrow combo of three cards that only work together, because a half-built combo scores badly and the
-search drops it before it's finished. Each round's decks play only 9 to 11% of the set. Some synergies in the other
-90% have probably never been tried.
+search drops it before it's finished. Each round's decks play only about a tenth of the set (9 to 13%). Some
+synergies in the other nine tenths have probably never been tried.
 
 That's exactly what a human deckbuilder looks for first. So the real test of this set isn't another round of the
 loop: it's a person building a deck around a few cards that work together and playing it against the metagame's
