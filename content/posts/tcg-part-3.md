@@ -67,31 +67,23 @@ Two smaller changes mattered too:
 
 ## One search, not two
 
-Part 2's search ran twice: first against random decks, then against the metagame, each on the **ring**. The ring
-is a good picture: six style measures summed as arrows 60 degrees apart, so a deck's angle is its style and its
-length how strongly it leans. But a picture is all it is. When I made the switch, the six measures spanned almost five
-independent dimensions, and the ring kept only 30–46% of what they say. The measures have been refined since and
-agree with each other more, but even in a search against the metagame no flat view keeps more than about two
-thirds. Two decks at the same point on the ring can play very differently, and a map on the ring keeps only one of
-them.
+Part 2 ran its deck search twice, against random decks and then against the metagame, and mapped the decks on the
+**ring** of play styles. The two searches are now one loop: round 0 plays random decks, and every round after that
+plays the current mix. On part 2's set it reached about the same balance, and was well ahead by the second round.
 
-So the search now works on the six measures themselves. The map is a **centroidal Voronoi tessellation**
-(CVT; [Vassiliades, Chatzilygeroudis and Mouret, 2017](https://arxiv.org/abs/1610.05729)): 200 points spread
-through the six-dimensional style space by k-means over the decks seen so far, each owning the region of decks
-nearest to it. The classes share the regions, and MAP-Elites keeps each class's best deck in each one, exactly as
-before. Like part 2's sliding bands, the
-points move as the search learns where decks actually land, so the map doesn't waste cells on styles nobody plays.
+The map changed too. The ring squeezes six style measures into two numbers, so decks that play differently can land
+on the same spot. The six measures overlap, but they still carry about 3.4 independent dimensions, and the ring
+keeps only 64% of their variation. The search now uses all six, split into 200 regions that follow where decks
+actually land ([CVT-MAP-Elites](https://arxiv.org/abs/1610.05729)), and still keeps each class's best deck in each
+region.
 
-The two stages also became one loop. Round 0 is the search against random decks, since random decks are the
-metagame before there is one. Every round after that searches against the current mix, with the measures centred
-on how the metagame's own decks play against it, and each class adds its best deck plus up to two from other
-regions within 2 points of its best: the strongest deck of a different kind, not just a copy of the best one.
+Six measures also tell a designer more than a point on a ring. Here is how each class's decks play in the final
+metagame:
 
-{{< demo src="/demos/tcg/cvt_map_elites.html" title="MAP-Elites on six measures: a map that follows the decks" >}}
+{{< lightbox src="/images/tcg/class_styles.png" alt="Six radar charts, one per class, showing how its decks in the final metagame score on aggro, swarm, growth, fortress, control and spells, against the metagame's average" >}}
 
-On part 2's set, with part 2's agent, the single loop reached part 2's final balance (a best deck of 63.9% against
-62.1%, four classes in the mix either way) and got there sooner: by round 2 the best deck was at 66.3%, where part
-2's run was still at 77.7%.
+Bog and Glow play the way they were built to. Ember doesn't: it was built for aggro and spells, but its best decks
+are control decks with spells. Frost leans on growth, which was never one of its styles, more than on control.
 
 ## Prices from the set's own games
 
