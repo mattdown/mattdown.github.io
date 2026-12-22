@@ -11,8 +11,6 @@ series: "Using AI Playtesting to Design an Original Trading Card Game"
 repository: "https://github.com/mattdown/TCG-Project"
 ---
 
-<!-- DRAFT. Part 3's set is set_2000_p3wd. Still to do: the thumbnail. -->
-
 [Part 2](/posts/tcg-part-2/) built a method on 1,000 cards: find the best decks, work out which ones a good player
 would bring, and price the cards against those. This post runs it on a set twice the size, 200 cards for each of
 the six classes and 800 neutrals, and on the way most of the method changed. The deck search became one search
