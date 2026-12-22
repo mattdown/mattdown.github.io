@@ -11,8 +11,7 @@ series: "Using AI Playtesting to Design an Original Trading Card Game"
 repository: "https://github.com/mattdown/TCG-Project"
 ---
 
-<!-- DRAFT. Part 3's set is p3w after the damped rounds (best table, 2026-12-18). Still to do: the card explorer
-     build for it; the thumbnail. -->
+<!-- DRAFT. Part 3's set is set_2000_p3wd. Still to do: the thumbnail. -->
 
 [Part 2](/posts/tcg-part-2/) built a method on 1,000 cards: find the best decks, work out which ones a good player
 would bring, and price the cards against those. This post runs it on a set twice the size, 200 cards for each of
@@ -136,7 +135,7 @@ stat point of worth, and doing something less than a quarter of the times they w
 narrowed triggers: that one fires 12% of the time.
 
 Two plain units with the same stats are better design than one with those stats and an ability that never matters,
-so the 97 lost their abilities and were priced as plain units. That set, p3t, gave the best final table so far.
+so the 97 lost their abilities and were priced as plain units.
 
 Stripping abilities exposed a gap at the cheap end: with almost no vanilla 1-drops in the set, the cost model had
 nothing to compare cheap abilities with. A floor now puts every plain unit at or above the hand-written line for
@@ -145,62 +144,28 @@ is a 2/1 or a 1/2 rather than a 1/1, and each mana buys more stats. The loop's o
 
 ## The loop
 
-Each set below is one change to the one before, then rounds of the price loop played by v11. The numbers are the
-final table, after the last round's prices:
+Getting to a balanced set took several passes. Each one changed something about the cards, then ran the price loop
+again:
 
-| Set | What changed | Rounds | Effective decks | Effective classes | Top class | Best deck vs the field |
-|---|---|---|---|---|---|---|
-| p3m | priced by its own cost model | 10 | 14.8 | 5.1 | 28% | 57.5% |
-| p3h | units retagged to their class's home jobs | 4 | 17.0 | 3.5 | 41% | 58.3% |
-| p3c | the cheap end of the curve filled | 4 | 17.4 | 5.5 | 26% | 59.4% |
-| p3s | priced in small steps | 4 | 8.9 | 5.6 | 28% | 63.2% |
-| p3t | 97 abilities stripped | 4 | 20.8 | 5.3 | 32% | 56.7% |
-| p3v | 25 more stripped, a floor for cheap vanillas | 6 | 14.8 | 5.3 | 26% | 60.4% |
-| p3w | the floor at every cost | 6 | 18.6 | 4.1 | 50% | 59.7% |
-| **p3w, damped** | **six more rounds with damped steps** | 6 | **22.2** | 4.2 | 49% | **55.6%** |
+- **Prices:** first from the set's own cost model, then in small steps.
+- **Jobs:** each class's units moved to its two home jobs, so its synergies have more to work with.
+- **Curve:** rarely used expensive cards redrawn as 1- and 2-mana cards.
+- **Abilities:** the ones that add nothing removed, and plain units given better stats.
+- **The loop itself:** smaller price changes each round, a stricter test for what counts as signal, and final prices
+  averaged over the last three rounds.
 
-For comparison, part 2 ended at about 12 effective decks, four classes and a best deck of 62%. Meadow, the class
-part 2 left out because "prices alone can't give a class better cards", is in every part-3 mix and sometimes
-leads it. Learned prices, it turns out, could do what hand-written ones couldn't.
+With those in place the prices settled, and the final metagame is the most balanced so far:
 
-**Does the table hide a better deck?** The loop's best responses are short searches, so after two of the runs a
-much longer search started from scratch against the final mix: 10,000 decks, 320,000 games. After p3h, it found a
-Bog deck winning 62.9% against the table, about ten points better than anything the loop had found, so that run's
-numbers flattered the set. After p3c, with those decks added, the best of 60 fresh decks reached 59.0% against the
-table's own 59.4%. The loop held.
+| | Part 2 | Part 3 |
+|---|---|---|
+| Effective decks | 12.4 | **22.2** |
+| Effective classes | 4.0 | 4.2 |
+| Best deck against the metagame | 62.1% | **55.6%** |
 
-**Does it settle?** At first, no. After p3w's second, fourth and sixth rounds the final tables stayed in a band
-(16 to 19 effective decks, a best deck of 58 to 60%), but the leading class rotated: Frost, then Ember, then
-Meadow. Each round repriced over 200 cards, and the prices chased whichever class had led the round before.
+Every class now wins between 48% and 53% against the metagame, including Meadow, which part 2 left out. Moss is the
+most played, at about half the mix, but that comes from a small edge: it wins 53%. You can browse the full set and
+the metagame's decks here:
 
-Two things caused it. With 36 decks, a group's correlation with winning is noisy: about ±0.16 by chance alone,
-and the threshold meant to filter noise out was 0.15, so noise went through as signal. And the step never
-shrank, so the prices never stopped moving. The fix is three small dampers, the kind any iterative method with
-a noisy gradient uses:
-
-- **A noise threshold that scales with the table.** A group's price moves only if its correlation clears two
-  standard errors for the number of decks in that round's table (about 0.31 for 44 decks).
-- **Shrinking steps.** Each round's step and cap are three quarters of the last round's.
-- **Averaged prices.** The final prices are the average of the last three rounds'. When iterates circle a fixed
-  point, their average is nearer to it than any one of them.
-
-Six damped rounds from p3w's prices did settle. The cards repriced each round went 200, then 3, 36, 0, 42 and 5,
-and after the third round no group's price changed direction. The final table is the best of the part:
-
-| | Effective decks | Effective classes | Top class | Best deck vs the field | Class win rates |
-|---|---|---|---|---|---|
-| p3w, before | 18.6 | 4.1 | 50% | 59.7% | 45 to 55% |
-| **p3w, damped** | **22.2** | 4.2 | 49% | **55.6%** | **48 to 53%** |
-
-The classes' win rates against the metagame now sit within five points of each other, half the spread of any
-earlier set. One number still looks off: Moss is half the mix. That share doesn't mean much on its own. The
-mix leans hard on the few best decks, and Moss's best is only slightly ahead. Moss wins 53% against the
-metagame, three points above the average. Which class tops the mix still changes from round to round, even when
-a round reprices no cards at all, because each round adds the new counters the search happened to find. The
-prices have settled; the measurement of them still wobbles a little.
-
-<!-- TODO once the set is chosen: "How the metagame plays" (metagame_styles on the final table) and the card
-     explorer for this set. -->
 {{< demo src="/demos/tcg/card_explorer_p3.html" title="Card explorer: the 2,000 cards, by class, with the metagame's decks" height="85vh" >}}
 
 ## How close is this to balanced?
