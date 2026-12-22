@@ -1,5 +1,5 @@
 ---
-title: "Using AI Playtesting to Design an Original Trading Card Game, Part 1: Generating Cards and a GNN Agent"
+title: "Building AI Playtesting Tools for Trading Card Game Design, Part 1: Generating Cards and a GNN Agent"
 description: "Generating original cards for a trading card game from a grammar, and training a graph neural network that can play cards it has never seen, so self-play can playtest them."
 images: ["/images/tcg/tcg_part1_thumbnail.jpg"]
 date: 2026-11-03
@@ -7,7 +7,7 @@ mathjax: false
 tags: ["TCG", "Machine Learning", "ML", "AI", "Graph Neural Networks", "GNNs", "Procedural Generation"]
 draft: false
 thumbnail: "/images/tcg/tcg_part1_thumbnail.jpg"
-series: "Using AI Playtesting to Design an Original Trading Card Game"
+series: "Building AI Playtesting Tools for Trading Card Game Design"
 repository: "https://github.com/mattdown/TCG-Project"
 ---
 
@@ -16,12 +16,13 @@ new card interacts with every old one, so checking a set by hand gets harder wit
 and Magic: The Gathering, with experienced teams, weaken or ban cards after launch.
 
 What if an agent could **playtest** the set for you, playing thousands of games and helping designers tune it?
-This series tries that for a set of around 3,000 cards, for a game written from scratch:
+This series tries that for a set of 2,000 cards, for a game written from scratch:
 
 - **Part 1** (this post): a card generator, and an agent that can play cards it has never seen.
 - **[Part 2](/posts/tcg-part-2/):** balancing the set against the best decks, not the average one, as a method.
 - **Part 3:** the method on a bigger set of 2,000 cards.
-- **Part 4:** using the tools to make an original game that stands on its own.
+
+The longer-term goal is to use these tools to make an original game, but that's a project for another time.
 
 The post is mostly interactive demos. Each one stands alone, so skip to whichever interests you. The details
 are in the [GitHub repository](https://github.com/mattdown/TCG-Project).

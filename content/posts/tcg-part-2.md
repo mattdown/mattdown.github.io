@@ -1,5 +1,5 @@
 ---
-title: "Using AI Playtesting to Design an Original Trading Card Game, Part 2: Balancing Against the Best Decks"
+title: "Building AI Playtesting Tools for Trading Card Game Design, Part 2: Balancing Against the Best Decks"
 images: ["/images/tcg/tcg_part2_thumbnail.jpg"]
 description: "Pricing a generated card set against the decks players would actually build: MAP-Elites deck search with a deck surrogate, the metagame's equilibrium, double oracle, and price changes by card group and card by card."
 date: 2026-12-01
@@ -7,7 +7,7 @@ mathjax: false
 tags: ["TCG", "Machine Learning", "ML", "AI", "Graph Neural Networks", "GNNs", "Game Theory", "Quality-Diversity", "MAP-Elites"]
 draft: false
 thumbnail: "/images/tcg/tcg_part2_thumbnail.jpg"
-series: "Using AI Playtesting to Design an Original Trading Card Game"
+series: "Building AI Playtesting Tools for Trading Card Game Design"
 repository: "https://github.com/mattdown/TCG-Project"
 ---
 
@@ -18,8 +18,7 @@ as the strongest decks allow.
 
 This post is the method for fixing that, on a set of 1,000 cards: find the best decks, work out which ones a good
 player would actually bring, and price the cards against those. Part 3 runs it on a bigger set of 2,000 cards
-(200 for each class and 800 neutrals), and part 4 uses the tools to make an original game. As before, the post is mostly interactive demos, and
-the details are in the [GitHub repository](https://github.com/mattdown/TCG-Project).
+(200 for each class and 800 neutrals). As before, the post is mostly interactive demos, and the details are in the [GitHub repository](https://github.com/mattdown/TCG-Project).
 
 ## A stronger player
 
@@ -192,7 +191,7 @@ Part 3 runs the method on the full set:
   style becomes the six measures themselves, taken against the metagame, with the ring as the picture.
 - **The balance on the full set,** with the agent fine-tuned on it, and how close a loop like this can get.
 
-These first two parts have been about getting the tools together to build the game. The focus has been on
+These first two parts have been about building the tools. The focus has been on
 proving the approach works, not on fine-tuning the design. Looking at the generated cards, the decks are missing
 the standout build-around cards that really tie a deck together. Right now the set is a simple mix of vanilla and
 ability cards. With the extended grammar, I think it will need a deeper hierarchy of complexity, with cards that

@@ -1,5 +1,5 @@
 ---
-title: "Using AI Playtesting to Design an Original Trading Card Game, Part 3: 2,000 Cards"
+title: "Building AI Playtesting Tools for Trading Card Game Design, Part 3: 2,000 Cards"
 images: ["/images/tcg/tcg_part3_thumbnail.jpg"]
 description: "The method from part 2 on a set of 2,000 generated cards: one deck search over the six play-style measures, prices learned from the set's own games and moved in small steps, pruning abilities that add nothing, and where a self-play balancing loop stops."
 date: 2026-12-18
@@ -7,7 +7,7 @@ mathjax: false
 tags: ["TCG", "Machine Learning", "ML", "AI", "Graph Neural Networks", "GNNs", "Game Theory", "Quality-Diversity", "MAP-Elites"]
 draft: true
 thumbnail: "/images/tcg/tcg_part3_thumbnail.jpg"
-series: "Using AI Playtesting to Design an Original Trading Card Game"
+series: "Building AI Playtesting Tools for Trading Card Game Design"
 repository: "https://github.com/mattdown/TCG-Project"
 ---
 
@@ -180,9 +180,11 @@ target for the loop: balance the decks built around chosen cards, rather than fl
 
 ## What's next
 
-Parts 1 to 3 have been the proof of concept: a generator, an agent that plays cards it has never seen, and a
-loop that prices a set against the decks a good player would bring. Part 4 uses these tools to make a game of its
-own, keeping the usual card game DNA but adding a twist, and deliberate build-arounds are a strong candidate for it.
+That completes the tools this series set out to build: a generator, an agent that plays cards it has never seen, and
+a loop that prices a set against the decks a good player would bring.
+
+The goal for the future is to use them to make an original game: the usual card game DNA with a twist of its own,
+and perhaps those deliberate build-arounds. That will be a separate project, with its own posts.
 
 The [repository](https://github.com/mattdown/TCG-Project) has the rest: every measurement, the design, and how to
 run the demos and the game yourself.
