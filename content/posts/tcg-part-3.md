@@ -125,22 +125,13 @@ from about a mana to under half of one in four steps.
 
 ## Abilities that add nothing
 
-Playing the set, I noticed some cards were wordier than they were worth. An ability that starts "whenever another of your
-units gets a lasting bonus" reads like a card, but how often does it actually do anything?
+Some abilities were far too weak or situational. Most of them chained several conditions together, so the effect
+barely ever fired. That's worse than having no ability: the player has to read and remember a complicated card, and
+it almost never matters.
 
-Two measures answer that. **Worth** is what the cost model says the card is worth, less what it says the same card
-without its ability is worth. **Firing** is how often the ability does something once the card is played, over
-6,000 of the agent's games. The two agree (a correlation of 0.51), and 97 cards were low on both: under half a
-stat point of worth, and doing something less than a quarter of the times they were played. Most had long,
-narrowed triggers: that one fires 12% of the time.
-
-Two plain units with the same stats are better design than one with those stats and an ability that never matters,
-so the 97 lost their abilities and were priced as plain units.
-
-Stripping abilities exposed a gap at the cheap end: with almost no vanilla 1-drops in the set, the cost model had
-nothing to compare cheap abilities with. A floor now puts every plain unit at or above the hand-written line for
-its cost, shaped by its class (aggro classes get power, fortress and control classes health), so a 1-mana vanilla
-is a 2/1 or a 1/2 rather than a 1/1, and each mana buys more stats. The loop's own nerfs are left alone.
+To find them, I measured how much each ability adds to its card's value, according to the cost model, and how often
+it does something once the card is played. The 122 that did badly were removed, leaving plain units with slightly
+better stats. A simple card that's worth playing beats a wordy one that isn't.
 
 ## The loop
 
