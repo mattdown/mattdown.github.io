@@ -31,7 +31,7 @@ the genre's usual hooks:
 - **Drawbacks:** *decay*, a unit that shrinks each turn, priced below zero so it pays for a bigger body.
 - **Two-effect actions:** "Deal 2 damage to the enemy hero. Summon two 1/3 Sprouts with Charge."
 
-Part 2 also promised effects that reach the discard pile and the deck. They didn't make it: once the set grew, I
+Part 1 also promised effects that reach the discard pile and the deck. They didn't make it: once the set grew, I
 decided to run the method on the grammar as it was rather than keep adding mechanics. They're still on the list.
 
 Neutrals are 40% of the set. A quarter of them are simple actions any class might play (damage, draw, buffs,
